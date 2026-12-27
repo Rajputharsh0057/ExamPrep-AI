@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --sidebar: #0b1120;
+}
+
+.dark {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --border: #334155;
+  --ink: #f8fafc;
+  --muted: #cbd5e1;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth dark-mode adaptation for utility-styled cards/text */
+.dark .bg-white { background-color: #1e293b; }
+.dark .bg-slate-50 { background-color: #0f172a; }
+.dark .bg-slate-100 { background-color: #334155; }
+.dark .border-slate-200 { border-color: #334155; }
+.dark .border-slate-300 { border-color: #475569; }
+.dark .border-slate-100 { border-color: #1e293b; }
+.dark .text-slate-900 { color: #f8fafc; }
+.dark .text-slate-800 { color: #e2e8f0; }
+.dark .text-slate-700 { color: #cbd5e1; }
+.dark .text-slate-600 { color: #94a3b8; }
+.dark .text-slate-500 { color: #94a3b8; }
+.dark input, .dark select, .dark textarea { background-color: #0f172a; color: #f8fafc; border-color: #475569; }
+
+/* KaTeX math display overflow & dark-mode readability */
+.markdown-math .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.45rem 0.25rem;
+  margin: 0.6rem 0;
+  max-width: 100%;
+}
+.markdown-math .katex {
+  font-size: 1.03em;
+}
+.dark .markdown-math .katex {
+  color: #f8fafc;
+}
+.dark .markdown-math blockquote {
+  background-color: rgba(79, 70, 229, 0.14);
+  color: #e2e8f0;
+}
+.dark .markdown-math code {
+  background-color: #334155;
+  color: #f8fafc;
+}
+.dark .markdown-math pre code {
+  background-color: transparent;
+}
+.dark .markdown-math thead {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+.dark .markdown-math tbody {
+  background-color: #1e293b;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

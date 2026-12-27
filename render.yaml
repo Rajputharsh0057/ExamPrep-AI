@@ -1,0 +1,36 @@
+# Render Blueprint for ExamPrep AI (Docker + Persistent SQLite Disk)
+# Docs: https://render.com/docs/blueprint-spec
+# IMPORTANT: SQLite requires a single instance (do NOT horizontally autoscale).
+# Persistent disk at /app/data stores BOTH examprep.db and uploaded PDF papers (/app/data/papers).
+
+services:
+  - type: web
+    name: examprep-ai
+    runtime: docker
+    plan: starter
+    autoDeploy: true
+    healthCheckPath: /api/health
+    disk:
+      name: examprep-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: HOSTNAME
+        value: 0.0.0.0
+      - key: PORT
+        value: "3000"
+      - key: DATABASE_PATH
+        value: /app/data/examprep.db
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      # Set these manually in the Render Dashboard (sync: false prevents committing secrets)
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: APP_ORIGIN
+        sync: false

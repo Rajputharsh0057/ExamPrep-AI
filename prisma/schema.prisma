@@ -1,0 +1,448 @@
+// Prisma schema for PostgreSQL / Supabase deployment of ExamPrep AI.
+// To use managed PostgreSQL: set DATABASE_URL in .env.local and run:
+//   npx prisma db push
+// Note: Local zero-config development uses Node 24's built-in node:sqlite (db/schema.sql).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  student
+  admin
+}
+
+enum SourceType {
+  sample
+  pyq
+  practice
+}
+
+enum QuestionType {
+  mcq
+  numerical
+}
+
+enum Difficulty {
+  easy
+  medium
+  hard
+}
+
+enum TestStatus {
+  in_progress
+  submitted
+  expired
+}
+
+model Exam {
+  id                   BigInt       @id @default(autoincrement())
+  slug                 String       @unique
+  name                 String
+  shortName            String       @map("short_name")
+  category             String
+  description          String       @default("")
+  totalMarks           Float        @default(300) @map("total_marks")
+  durationMinutes      Int          @default(180) @map("duration_minutes")
+  defaultPositiveMarks Float        @default(4) @map("default_positive_marks")
+  defaultNegativeMarks Float        @default(1) @map("default_negative_marks")
+  createdAt            DateTime     @default(now()) @map("created_at")
+  subjects             Subject[]
+  questions            Question[]
+  testSessions         TestSession[]
+  users                User[]
+  notes                UserNote[]
+  papers               ExamPaper[]
+  studySessions        StudySession[]
+
+  @@map("exams")
+}
+
+model User {
+  id               BigInt            @id @default(autoincrement())
+  email            String            @unique
+  name             String
+  passwordHash     String            @map("password_hash")
+  role             UserRole          @default(student)
+  targetExamId     BigInt?           @map("target_exam_id")
+  dailyGoalMinutes Int               @default(90) @map("daily_goal_minutes")
+  examDate         DateTime?         @map("exam_date") @db.Date
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  targetExam       Exam?             @relation(fields: [targetExamId], references: [id], onDelete: SetNull)
+  sessions         Session[]
+  attempts         QuestionAttempt[]
+  bookmarks        Bookmark[]
+  testSessions     TestSession[]
+  conceptMasteries ConceptMastery[]
+  abilities        StudentAbility[]
+  revisionCards    RevisionCard[]
+  revisionLogs     RevisionLog[]
+  tutorThreads     TutorThread[]
+  notes            UserNote[]
+  notifications    Notification[]
+  studySessions    StudySession[]
+
+  @@map("users")
+}
+
+model Session {
+  id        BigInt   @id @default(autoincrement())
+  userId    BigInt   @map("user_id")
+  tokenHash String   @unique @map("token_hash")
+  userAgent String   @default("") @map("user_agent")
+  ipHash    String   @default("") @map("ip_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Subject {
+  id          BigInt     @id @default(autoincrement())
+  examId      BigInt     @map("exam_id")
+  slug        String
+  name        String
+  description String     @default("")
+  sortOrder   Int        @default(0) @map("sort_order")
+  exam        Exam       @relation(fields: [examId], references: [id], onDelete: Cascade)
+  topics      Topic[]
+  questions   Question[]
+
+  @@unique([examId, slug])
+  @@map("subjects")
+}
+
+model Topic {
+  id            BigInt     @id @default(autoincrement())
+  subjectId     BigInt     @map("subject_id")
+  slug          String
+  name          String
+  description   String     @default("")
+  weightageHint Float      @default(1.0) @map("weightage_hint")
+  sortOrder     Int        @default(0) @map("sort_order")
+  subject       Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  concepts      Concept[]
+  questions     Question[]
+
+  @@unique([subjectId, slug])
+  @@map("topics")
+}
+
+model Concept {
+  id              BigInt           @id @default(autoincrement())
+  topicId         BigInt           @map("topic_id")
+  slug            String
+  name            String
+  summary         String           @default("")
+  formulaNotes    String           @default("") @map("formula_notes")
+  difficultyLevel Int              @default(2) @map("difficulty_level")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  topic           Topic            @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  questions       Question[]
+  prereqOf        ConceptEdge[]    @relation("PrereqEdge")
+  dependsOn       ConceptEdge[]    @relation("ConceptEdgeTarget")
+  masteries       ConceptMastery[]
+  revisionCards   RevisionCard[]
+  notes           UserNote[]
+
+  @@unique([topicId, slug])
+  @@map("concepts")
+}
+
+model ConceptEdge {
+  id             BigInt  @id @default(autoincrement())
+  prerequisiteId BigInt  @map("prerequisite_id")
+  conceptId      BigInt  @map("concept_id")
+  weight         Float   @default(1.0)
+  rationale      String  @default("")
+  prerequisite   Concept @relation("PrereqEdge", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+  concept        Concept @relation("ConceptEdgeTarget", fields: [conceptId], references: [id], onDelete: Cascade)
+
+  @@unique([prerequisiteId, conceptId])
+  @@map("concept_edges")
+}
+
+model Question {
+  id                BigInt            @id @default(autoincrement())
+  examId            BigInt            @map("exam_id")
+  subjectId         BigInt            @map("subject_id")
+  topicId           BigInt            @map("topic_id")
+  conceptId         BigInt            @map("concept_id")
+  sourceType        SourceType        @default(sample) @map("source_type")
+  year              Int?
+  shift             String            @default("")
+  questionType      QuestionType      @default(mcq) @map("question_type")
+  difficulty        Difficulty        @default(medium)
+  difficultyB       Float             @default(0.0) @map("difficulty_b")
+  marks             Float             @default(4)
+  negativeMarks     Float             @default(1) @map("negative_marks")
+  stem              String
+  optionsJson       Json              @default("[]") @map("options_json")
+  correctAnswerJson Json              @map("correct_answer_json")
+  explanation       String
+  patternTag        String            @default("Conceptual") @map("pattern_tag")
+  tagsJson          Json              @default("[]") @map("tags_json")
+  externalKey       String?           @unique @map("external_key")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  exam              Exam              @relation(fields: [examId], references: [id], onDelete: Cascade)
+  subject           Subject           @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topic             Topic             @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  concept           Concept           @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  attempts          QuestionAttempt[]
+  bookmarks         Bookmark[]
+  testItems         TestItem[]
+  revisionCards     RevisionCard[]
+  notes             UserNote[]
+
+  @@map("questions")
+}
+
+model TestSession {
+  id               BigInt            @id @default(autoincrement())
+  userId           BigInt            @map("user_id")
+  examId           BigInt            @map("exam_id")
+  title            String
+  mode             String            @default("custom")
+  configJson       Json              @default("{}") @map("config_json")
+  status           TestStatus        @default(in_progress)
+  durationSeconds  Int               @map("duration_seconds")
+  positiveMarks    Float             @default(4) @map("positive_marks")
+  negativeMarks    Float             @default(1) @map("negative_marks")
+  startedAt        DateTime          @default(now()) @map("started_at")
+  endsAt           DateTime          @map("ends_at")
+  submittedAt      DateTime?         @map("submitted_at")
+  tabSwitches      Int               @default(0) @map("tab_switches")
+  score            Float?
+  maxScore         Float?            @map("max_score")
+  accuracy         Float?
+  correctCount     Int               @default(0) @map("correct_count")
+  wrongCount       Int               @default(0) @map("wrong_count")
+  unattemptedCount Int               @default(0) @map("unattempted_count")
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exam             Exam              @relation(fields: [examId], references: [id], onDelete: Cascade)
+  items            TestItem[]
+  attempts         QuestionAttempt[]
+
+  @@map("test_sessions")
+}
+
+model TestItem {
+  id                 BigInt      @id @default(autoincrement())
+  testSessionId      BigInt      @map("test_session_id")
+  questionId         BigInt      @map("question_id")
+  position           Int
+  status             String      @default("not_visited")
+  selectedAnswerJson Json?       @map("selected_answer_json")
+  timeSpentSeconds   Int         @default(0) @map("time_spent_seconds")
+  isCorrect          Boolean?    @map("is_correct")
+  marksAwarded       Float?      @map("marks_awarded")
+  updatedAt          DateTime    @updatedAt @map("updated_at")
+  testSession        TestSession @relation(fields: [testSessionId], references: [id], onDelete: Cascade)
+  question           Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([testSessionId, questionId])
+  @@unique([testSessionId, position])
+  @@map("test_items")
+}
+
+model QuestionAttempt {
+  id                 BigInt       @id @default(autoincrement())
+  userId             BigInt       @map("user_id")
+  questionId         BigInt       @map("question_id")
+  mode               String       @default("pyq")
+  testSessionId      BigInt?      @map("test_session_id")
+  selectedAnswerJson Json         @map("selected_answer_json")
+  isCorrect          Boolean      @map("is_correct")
+  marksAwarded       Float        @default(0) @map("marks_awarded")
+  timeSpentSeconds   Int          @default(0) @map("time_spent_seconds")
+  confidence         Int          @default(2)
+  errorCategory      String       @default("none") @map("error_category")
+  reflectionNote     String       @default("") @map("reflection_note")
+  thetaAfter         Float?       @map("theta_after")
+  createdAt          DateTime     @default(now()) @map("created_at")
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question           Question     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  testSession        TestSession? @relation(fields: [testSessionId], references: [id], onDelete: SetNull)
+
+  @@map("question_attempts")
+}
+
+model Bookmark {
+  userId     BigInt   @map("user_id")
+  questionId BigInt   @map("question_id")
+  note       String   @default("")
+  createdAt  DateTime @default(now()) @map("created_at")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, questionId])
+  @@map("bookmarks")
+}
+
+model ConceptMastery {
+  userId          BigInt    @map("user_id")
+  conceptId       BigInt    @map("concept_id")
+  masteryScore    Float     @default(0) @map("mastery_score")
+  attemptsCount   Int       @default(0) @map("attempts_count")
+  correctCount    Int       @default(0) @map("correct_count")
+  avgTimeSeconds  Float     @default(0) @map("avg_time_seconds")
+  lastPracticedAt DateTime? @map("last_practiced_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concept         Concept   @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+
+  @@id([userId, conceptId])
+  @@map("concept_mastery")
+}
+
+model StudentAbility {
+  userId    BigInt   @map("user_id")
+  scopeType String   @map("scope_type")
+  scopeId   BigInt   @default(0) @map("scope_id")
+  theta     Float    @default(0)
+  samples   Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, scopeType, scopeId])
+  @@map("student_ability")
+}
+
+model RevisionCard {
+  id             BigInt        @id @default(autoincrement())
+  userId         BigInt        @map("user_id")
+  cardType       String        @map("card_type")
+  questionId     BigInt?       @map("question_id")
+  conceptId      BigInt?       @map("concept_id")
+  easeFactor     Float         @default(2.5) @map("ease_factor")
+  intervalDays   Int           @default(1) @map("interval_days")
+  repetitions    Int           @default(0)
+  lapses         Int           @default(0)
+  lastQuality    Int?          @map("last_quality")
+  lastReviewedAt DateTime?     @map("last_reviewed_at")
+  dueAt          DateTime      @default(now()) @map("due_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question       Question?     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  concept        Concept?      @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  logs           RevisionLog[]
+
+  @@map("revision_cards")
+}
+
+model RevisionLog {
+  id           BigInt       @id @default(autoincrement())
+  cardId       BigInt       @map("card_id")
+  userId       BigInt       @map("user_id")
+  quality      Int
+  prevInterval Int          @map("prev_interval")
+  nextInterval Int          @map("next_interval")
+  prevEase     Float        @map("prev_ease")
+  nextEase     Float        @map("next_ease")
+  reviewedAt   DateTime     @default(now()) @map("reviewed_at")
+  card         RevisionCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("revision_logs")
+}
+
+model TutorThread {
+  id         BigInt         @id @default(autoincrement())
+  userId     BigInt         @map("user_id")
+  title      String
+  examId     BigInt?        @map("exam_id")
+  questionId BigInt?        @map("question_id")
+  conceptId  BigInt?        @map("concept_id")
+  createdAt  DateTime       @default(now()) @map("created_at")
+  updatedAt  DateTime       @updatedAt @map("updated_at")
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages   TutorMessage[]
+
+  @@map("tutor_threads")
+}
+
+model TutorMessage {
+  id               BigInt      @id @default(autoincrement())
+  threadId         BigInt      @map("thread_id")
+  role             String
+  content          String
+  model            String      @default("")
+  promptTokens     Int?        @map("prompt_tokens")
+  completionTokens Int?        @map("completion_tokens")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  thread           TutorThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@map("tutor_messages")
+}
+
+model UserNote {
+  id         BigInt    @id @default(autoincrement())
+  userId     BigInt    @map("user_id")
+  examId     BigInt?   @map("exam_id")
+  conceptId  BigInt?   @map("concept_id")
+  questionId BigInt?   @map("question_id")
+  title      String
+  content    String
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exam       Exam?     @relation(fields: [examId], references: [id], onDelete: SetNull)
+  concept    Concept?  @relation(fields: [conceptId], references: [id], onDelete: SetNull)
+  question   Question? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@map("user_notes")
+}
+
+model Notification {
+  id        BigInt   @id @default(autoincrement())
+  userId    BigInt   @map("user_id")
+  type      String   @default("info")
+  title     String
+  body      String
+  link      String   @default("")
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model StudySession {
+  id              BigInt   @id @default(autoincrement())
+  userId          BigInt   @map("user_id")
+  examId          BigInt?  @map("exam_id")
+  label           String   @default("Focus Session")
+  durationSeconds Int      @map("duration_seconds")
+  mode            String   @default("focus")
+  completedAt     DateTime @default(now()) @map("completed_at")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exam            Exam?    @relation(fields: [examId], references: [id], onDelete: SetNull)
+
+  @@map("study_sessions")
+}
+
+model ExamPaper {
+  id         BigInt   @id @default(autoincrement())
+  examId     BigInt   @map("exam_id")
+  title      String
+  year       Int?
+  shift      String   @default("")
+  sourceType String   @default("official_pyq") @map("source_type")
+  fileName   String   @map("file_name")
+  filePath   String   @map("file_path")
+  mimeType   String   @default("application/pdf") @map("mime_type")
+  sizeBytes  BigInt   @default(0) @map("size_bytes")
+  createdAt  DateTime @default(now()) @map("created_at")
+  exam       Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+
+  @@map("exam_papers")
+}

@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/papers/
+tsconfig.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+.DS_Store
+Thumbs.db
