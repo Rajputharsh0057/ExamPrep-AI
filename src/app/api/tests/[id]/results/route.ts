@@ -31,7 +31,7 @@ export async function GET(_req: NextRequest, context: { params: Promise<{ id: st
   const items = db
     .prepare(
       `SELECT ti.*, q.stem, q.options_json, q.correct_answer_json, q.explanation, q.difficulty, q.year, q.pattern_tag,
-              q.source_type, q.source_note,
+              q.question_type, q.source_type, q.source_note, q.source_url, q.verification_status,
               q.subject_id, q.topic_id, q.concept_id,
               s.name AS subject_name, t.name AS topic_name, c.name AS concept_name
        FROM test_items ti

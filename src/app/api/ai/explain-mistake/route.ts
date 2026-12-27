@@ -61,8 +61,13 @@ export async function POST(req: NextRequest) {
 
   const options = safeJsonParse<string[]>(q.options_json, []);
   const picked = parsed.data.selectedAnswer;
-  const pickedLabel =
-    typeof picked === "number" && options[picked] ? `${String.fromCharCode(65 + picked)}) ${options[picked]}` : String(picked);
+  const pickedLabel = Array.isArray(picked)
+    ? picked
+        .map((i) => (options[i] ? `${String.fromCharCode(65 + i)}) ${options[i]}` : String(i)))
+        .join(", ")
+    : typeof picked === "number" && options[picked]
+      ? `${String.fromCharCode(65 + picked)}) ${options[picked]}`
+      : String(picked);
 
   try {
     const systemInstruction = buildTutorSystemContext(user.id, {

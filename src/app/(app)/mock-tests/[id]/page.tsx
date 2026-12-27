@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Clock, Flag, ShieldAlert } from "lucide-react";
 import { Badge, Button, Card, DifficultyBadge, ErrorBanner, LoadingState } from "@/components/ui";
 import { SourceBadge } from "@/components/SourceBadge";
+import { hasValidAnswer, QuestionAnswerInput, type AnswerValue, type QuestionType } from "@/components/QuestionAnswerInput";
 import { cn, formatDuration } from "@/lib/format";
 
 interface TestItem {
@@ -12,8 +13,9 @@ interface TestItem {
   question_id: number;
   position: number;
   status: "not_visited" | "not_answered" | "answered" | "marked_review" | "answered_marked";
-  selectedAnswer: number | null;
+  selectedAnswer: AnswerValue;
   time_spent_seconds: number;
+  question_type?: QuestionType;
   stem: string;
   options: string[];
   difficulty: string;
@@ -100,7 +102,7 @@ export default function MockTestRunnerPage() {
   }, [params.id, router]);
 
   const persistItem = useCallback(
-    async (item: TestItem, nextSelected: number | null, nextStatus: TestItem["status"], extraTab?: number) => {
+    async (item: TestItem, nextSelected: AnswerValue, nextStatus: TestItem["status"], extraTab?: number) => {
       const elapsed = Math.max(0, Math.round((Date.now() - lastTickRef.current) / 1000));
       lastTickRef.current = Date.now();
       const nextTime = (item.time_spent_seconds || 0) + elapsed;
@@ -248,9 +250,17 @@ export default function MockTestRunnerPage() {
     setCurrentIdx(idx);
   }
 
-  function selectOption(optIdx: number) {
-    const nextStatus = current.status === "marked_review" || current.status === "answered_marked" ? "answered_marked" : "answered";
-    void persistItem(current, optIdx, nextStatus);
+  function selectAnswer(nextVal: AnswerValue) {
+    const hasAns = hasValidAnswer(current.question_type ?? "mcq", nextVal);
+    const isMarked = current.status === "marked_review" || current.status === "answered_marked";
+    const nextStatus: TestItem["status"] = isMarked
+      ? hasAns
+        ? "answered_marked"
+        : "marked_review"
+      : hasAns
+        ? "answered"
+        : "not_answered";
+    void persistItem(current, hasAns ? nextVal : null, nextStatus);
   }
 
   function clearResponse() {
@@ -259,7 +269,7 @@ export default function MockTestRunnerPage() {
 
   function toggleMarkReview() {
     const isMarked = current.status === "marked_review" || current.status === "answered_marked";
-    const hasAns = current.selectedAnswer !== null;
+    const hasAns = hasValidAnswer(current.question_type ?? "mcq", current.selectedAnswer);
     const nextStatus: TestItem["status"] = isMarked
       ? hasAns
         ? "answered"
@@ -312,26 +322,13 @@ export default function MockTestRunnerPage() {
 
           <p className="mt-5 text-base font-medium leading-relaxed text-slate-900">{current.stem}</p>
 
-          <div className="mt-6 space-y-2.5">
-            {current.options.map((opt, idx) => {
-              const active = current.selectedAnswer === idx;
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => selectOption(idx)}
-                  className={cn(
-                    "flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition",
-                    active ? "border-indigo-600 bg-indigo-50 text-indigo-900 ring-1 ring-indigo-500/30" : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
-                  )}
-                >
-                  <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold", active ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-400 text-slate-700")}>
-                    {String.fromCharCode(65 + idx)}
-                  </span>
-                  <span>{opt}</span>
-                </button>
-              );
-            })}
+          <div className="mt-6">
+            <QuestionAnswerInput
+              questionType={current.question_type ?? "mcq"}
+              options={current.options}
+              value={current.selectedAnswer}
+              onChange={selectAnswer}
+            />
           </div>
 
           <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">

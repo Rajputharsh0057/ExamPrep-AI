@@ -8,8 +8,11 @@ export interface QuestionSearchFilters {
   topicId?: number;
   conceptId?: number;
   year?: number;
+  shift?: string;
+  questionType?: string;
   difficulty?: string;
   sourceType?: string;
+  verificationStatus?: string;
   bookmarkedOnly?: boolean;
   status?: string;
   page?: number;
@@ -88,6 +91,14 @@ export function searchQuestions(db: DatabaseSync, filters: QuestionSearchFilters
     conditions.push("q.year = ?");
     params.push(filters.year);
   }
+  if (filters.shift && filters.shift.trim()) {
+    conditions.push("q.shift = ?");
+    params.push(filters.shift.trim());
+  }
+  if (filters.questionType && ["mcq", "msq", "numerical"].includes(filters.questionType)) {
+    conditions.push("q.question_type = ?");
+    params.push(filters.questionType);
+  }
   if (filters.difficulty && ["easy", "medium", "hard"].includes(filters.difficulty)) {
     conditions.push("q.difficulty = ?");
     params.push(filters.difficulty);
@@ -95,6 +106,13 @@ export function searchQuestions(db: DatabaseSync, filters: QuestionSearchFilters
   if (filters.sourceType && ["sample", "pyq", "practice"].includes(filters.sourceType)) {
     conditions.push("q.source_type = ?");
     params.push(filters.sourceType);
+  }
+  if (
+    filters.verificationStatus &&
+    ["verified_official", "sample_unverified", "ai_practice"].includes(filters.verificationStatus)
+  ) {
+    conditions.push("q.verification_status = ?");
+    params.push(filters.verificationStatus);
   }
   if (filters.bookmarkedOnly) {
     if (userId) {
@@ -140,7 +158,7 @@ export function searchQuestions(db: DatabaseSync, filters: QuestionSearchFilters
 
   const rows = db
     .prepare(
-      `SELECT q.id, q.exam_id, q.subject_id, q.topic_id, q.concept_id, q.source_type, q.source_note, q.year, q.shift,
+      `SELECT q.id, q.exam_id, q.subject_id, q.topic_id, q.concept_id, q.source_type, q.source_note, q.source_url, q.verification_status, q.year, q.shift,
               q.question_type, q.difficulty, q.difficulty_b, q.marks, q.negative_marks, q.stem,
               q.options_json, q.pattern_tag, q.tags_json,
               e.short_name AS exam_name, s.name AS subject_name, t.name AS topic_name, c.name AS concept_name,
@@ -163,6 +181,10 @@ export function searchQuestions(db: DatabaseSync, filters: QuestionSearchFilters
     .prepare("SELECT DISTINCT year FROM questions WHERE year IS NOT NULL ORDER BY year DESC")
     .all() as Array<{ year: number }>;
 
+  const shifts = db
+    .prepare("SELECT DISTINCT shift FROM questions WHERE shift IS NOT NULL AND shift <> '' ORDER BY shift ASC")
+    .all() as Array<{ shift: string }>;
+
   return {
     questions,
     total: totalRow.c,
@@ -170,5 +192,6 @@ export function searchQuestions(db: DatabaseSync, filters: QuestionSearchFilters
     pageSize,
     totalPages: Math.max(1, Math.ceil(totalRow.c / pageSize)),
     years: years.map((y) => y.year),
+    shifts: shifts.map((s) => s.shift),
   };
 }

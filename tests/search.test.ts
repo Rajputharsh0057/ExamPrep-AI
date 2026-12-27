@@ -4,9 +4,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { getDb, resetDbForTests } from "../src/lib/db";
 import { searchQuestions } from "../src/lib/search";
 import { rebuildQuestionsFts } from "../scripts/rebuild-fts.mjs";
 
+const ORIGINAL_DB_PATH = process.env.DATABASE_PATH;
 let tmpDbPath = "";
 let db: DatabaseSync;
 
@@ -14,16 +16,19 @@ before(() => {
   const src = path.resolve(process.cwd(), "data", "examprep.db");
   tmpDbPath = path.join(os.tmpdir(), `examprep-search-test-${Date.now()}.db`);
   // Use VACUUM INTO so WAL pages are included cleanly in an atomic snapshot (never mutates src)
-  const srcDb = new DatabaseSync(src);
+  const srcDb = new DatabaseSync(src, { readOnly: true });
   srcDb.exec(`VACUUM INTO '${tmpDbPath.replace(/'/g, "''")}'`);
   srcDb.close();
-  db = new DatabaseSync(tmpDbPath);
-  db.exec("PRAGMA foreign_keys = ON;");
+  process.env.DATABASE_PATH = tmpDbPath;
+  resetDbForTests();
+  db = getDb();
   rebuildQuestionsFts(db);
 });
 
 after(() => {
-  db?.close();
+  resetDbForTests();
+  if (ORIGINAL_DB_PATH === undefined) delete process.env.DATABASE_PATH;
+  else process.env.DATABASE_PATH = ORIGINAL_DB_PATH;
   for (const suffix of ["", "-wal", "-shm"]) {
     try { fs.unlinkSync(tmpDbPath + suffix); } catch {}
   }
@@ -92,7 +97,10 @@ describe("Question Bank FTS5 & Metadata Search", () => {
     assert.equal(bcnf2024.total, 1);
 
     const bcnf2021 = searchQuestions(db, { q: "BCNF", examId: gate.id, year: 2021 });
-    assert.equal(bcnf2021.total, 0);
+    assert.equal(bcnf2021.total, 1);
+
+    const bcnf2019 = searchQuestions(db, { q: "BCNF", examId: gate.id, year: 2019 });
+    assert.equal(bcnf2019.total, 0);
 
     const bmAnon = searchQuestions(db, { q: "Normalization", bookmarkedOnly: true, userId: null });
     assert.equal(bmAnon.total, 0);

@@ -1,5 +1,5 @@
 import { getDb, withTransaction } from "./db";
-import { checkAnswerCorrect } from "./algorithms/scoring";
+import { checkAnswerCorrect, type QuestionType } from "./algorithms/scoring";
 import { updateItemDifficulty, updateMastery, updateTheta } from "./algorithms/irt";
 
 export interface RecordAttemptInput {
@@ -7,7 +7,7 @@ export interface RecordAttemptInput {
   questionId: number;
   mode: "pyq" | "mock" | "adaptive" | "revision";
   testSessionId?: number | null;
-  selectedAnswer: number | string;
+  selectedAnswer: number | number[] | string;
   timeSpentSeconds: number;
   confidence?: number;
   errorCategory?: "none" | "concept_gap" | "silly_mistake" | "time_pressure" | "guess";
@@ -20,7 +20,7 @@ export interface RecordAttemptResult {
   attemptId: number;
   isCorrect: boolean;
   marksAwarded: number;
-  correctAnswer: number | string;
+  correctAnswer: number | number[] | string;
   explanation: string;
   thetaAfter: number;
   masteryAfter: number;
@@ -42,7 +42,7 @@ export function recordQuestionAttempt(input: RecordAttemptInput): RecordAttemptR
           subject_id: number;
           topic_id: number;
           concept_id: number;
-          question_type: "mcq" | "numerical";
+          question_type: QuestionType;
           difficulty_b: number;
           marks: number;
           negative_marks: number;
@@ -176,7 +176,7 @@ export function recordQuestionAttempt(input: RecordAttemptInput): RecordAttemptR
       JSON.stringify({ questionId: q.id, isCorrect })
     );
 
-    const correctAnswer = JSON.parse(q.correct_answer_json) as number | string;
+    const correctAnswer = JSON.parse(q.correct_answer_json) as number | number[] | string;
     return {
       attemptId: Number(insertRes.lastInsertRowid),
       isCorrect,

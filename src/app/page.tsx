@@ -84,7 +84,7 @@ export default async function HomePage() {
               { label: "Exams seeded", value: stats.exams },
               { label: "Syllabus concepts", value: stats.concepts },
               { label: "Dependency edges", value: stats.edges },
-              { label: "Verified questions", value: stats.questions },
+              { label: "Practice questions", value: stats.questions },
             ].map((s) => (
               <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-4">
                 <dt className="text-xs font-medium uppercase tracking-wider text-slate-500">{s.label}</dt>

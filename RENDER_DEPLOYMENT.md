@@ -16,9 +16,11 @@ This guide prepares **ExamPrep AI** for production deployment on **Render** usin
 - **Safe Startup Orchestrator (`scripts/render-start.mjs`):** On every boot/redeploy it:
   1. Ensures `/app/data` and `/app/data/papers` exist.
   2. Runs `scripts/init-db.mjs` (applies full schema on a brand-new disk, or non-destructive additive migrations on an existing disk — **never** drops user data).
-  3. Runs `scripts/seed.mjs` and `scripts/seed-extra-exams.mjs` idempotently (keeps all **9 exams** and **56 starter questions** labeled `source_type = 'sample'`).
-  4. Populates honest `source_note` on any sample question missing it, and rebuilds `questions_fts` only if outdated or out of sync.
-  5. Starts `node server.js` and forwards `SIGTERM`/`SIGINT` cleanly.
+  3. Runs `scripts/seed.mjs` and `scripts/seed-extra-exams.mjs` idempotently (keeps all **9 exams** and **56 starter questions** labeled `source_type = 'sample'`, without ever downgrading `verified_official` PYQs).
+  4. Runs `scripts/seed-pyq-batches.mjs` idempotently (`INSERT ... ON CONFLICT(external_key) DO NOTHING`) to load all approved `imported: true` official GATE CSE PYQ batches (**392** questions across 2021–2025 → **448 total** on a fresh disk).
+  5. Populates honest `source_note` on any sample question missing it, and rebuilds `questions_fts` only if outdated or out of sync.
+  6. Starts `node server.js` and forwards `SIGTERM`/`SIGINT` cleanly.
+- **Backups & Recovery:** Use `npm run db:backup` (runs `scripts/backup-db.mjs --verify-restore` via `VACUUM INTO` and verifies restoring into an isolated temp copy without touching the live database).
 - **Health Check:** `GET /api/health` (verifies SQLite connectivity, schema version `1.1.0`, counts, and whether `GEMINI_API_KEY` is configured).
 - **Secret Protection:** `.dockerignore` blocks `.env*`, `data/`, `node_modules/`, `.next/`, and `.git/` so local secrets or local DB files are **never** copied into the Docker image.
 
@@ -55,8 +57,9 @@ Set these in **Render Dashboard → Environment** (or via `render.yaml` Blueprin
    - **`GEMINI_API_KEY`**: paste your real Gemini API key.
    - **`APP_ORIGIN`**: enter your service URL (e.g., `https://examprep-ai.onrender.com`). *(If Render assigns a slightly different URL on first deploy, update `APP_ORIGIN` right after first deploy and click **Save & Redeploy**.)*
 5. Wait for the build and startup logs to show:
-   - `[db:init] SQLite database ready at /app/data/examprep.db (schema v1.1.0, ...)`
-   - `[start] FTS5 metadata index healthy (56/56).`
+   - `[db:init] SQLite database ready at /app/data/examprep.db (...)`
+   - `[seed-pyq] Loaded 9 approved batch file(s): ... verified=392, total=448 (FTS=448).`
+   - `[start] FTS5 metadata index healthy (448/448).`
    - `[start] Launching ExamPrep AI standalone server: ...`
 6. Open `https://<your-service>.onrender.com/api/health` and confirm:
    ```json

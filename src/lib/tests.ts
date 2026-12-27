@@ -1,5 +1,5 @@
 import { getDb, withTransaction } from "@/lib/db";
-import { scoreItem } from "@/lib/algorithms/scoring";
+import { scoreItem, type QuestionType } from "@/lib/algorithms/scoring";
 import { safeJsonParse } from "@/lib/format";
 import { updateItemDifficulty, updateMastery, updateTheta } from "@/lib/algorithms/irt";
 
@@ -38,7 +38,7 @@ export function finalizeTestSession(testId: number, userId: number, forcedStatus
       subject_id: number;
       topic_id: number;
       concept_id: number;
-      question_type: "mcq" | "numerical";
+      question_type: QuestionType;
       difficulty_b: number;
       marks: number;
       negative_marks: number;
@@ -51,8 +51,10 @@ export function finalizeTestSession(testId: number, userId: number, forcedStatus
     let unattemptedCount = 0;
 
     for (const item of items) {
-      const selected = item.selected_answer_json ? safeJsonParse<number | string | null>(item.selected_answer_json, null) : null;
-      const graded = scoreItem(item, selected, session.positive_marks, session.negative_marks);
+      const selected = item.selected_answer_json ? safeJsonParse<number | number[] | string | null>(item.selected_answer_json, null) : null;
+      // Preserve zero negative marking on MSQ / NAT questions even inside mixed mock tests
+      const effectiveNeg = item.question_type === "mcq" ? session.negative_marks : item.negative_marks;
+      const graded = scoreItem(item, selected, session.positive_marks, effectiveNeg);
 
       db.prepare("UPDATE test_items SET is_correct = ?, marks_awarded = ?, updated_at = datetime('now') WHERE id = ?").run(
         graded.isCorrect === null ? null : graded.isCorrect ? 1 : 0,

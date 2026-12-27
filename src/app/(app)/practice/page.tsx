@@ -6,6 +6,7 @@ import { ArrowRight, Bookmark, Bot, CheckCircle2, Play, RotateCcw, Target, XCirc
 import { Badge, Button, Card, DifficultyBadge, EmptyState, ErrorBanner, LoadingState, PageHeader, Select } from "@/components/ui";
 import { SourceBadge } from "@/components/SourceBadge";
 import { ExplainMistakeButton } from "@/components/ExplainMistakeButton";
+import { hasValidAnswer, QuestionAnswerInput, type AnswerValue, type QuestionType } from "@/components/QuestionAnswerInput";
 import { cn } from "@/lib/format";
 
 interface ExamOpt { id: number; name: string; short_name: string; slug: string; }
@@ -17,6 +18,7 @@ interface PracticeQuestion {
   topic_name: string;
   concept_name: string;
   source_type: string;
+  question_type?: QuestionType;
   difficulty: string;
   year: number | null;
   stem: string;
@@ -36,8 +38,8 @@ export default function PracticeZonePage() {
 
   const [queue, setQueue] = useState<PracticeQuestion[]>([]);
   const [idx, setIdx] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [feedback, setFeedback] = useState<{ isCorrect: boolean; correctAnswer: number; explanation: string; marksAwarded: number } | null>(null);
+  const [selected, setSelected] = useState<AnswerValue>(null);
+  const [feedback, setFeedback] = useState<{ isCorrect: boolean; correctAnswer: AnswerValue; explanation: string; marksAwarded: number } | null>(null);
   const [openedAt, setOpenedAt] = useState(Date.now());
   const [loading, setLoading] = useState(false);
   const [started, setStarted] = useState(false);
@@ -96,7 +98,7 @@ export default function PracticeZonePage() {
 
   async function checkAnswer() {
     const current = queue[idx];
-    if (!current || selected === null) return;
+    if (!current || !hasValidAnswer(current.question_type ?? "mcq", selected)) return;
     setLoading(true);
     setError(null);
     try {
@@ -215,40 +217,20 @@ export default function PracticeZonePage() {
 
           <p className="mt-5 text-base font-medium leading-relaxed text-slate-900">{current.stem}</p>
 
-          <div className="mt-5 space-y-2.5">
-            {current.options.map((opt, i) => {
-              const isPicked = selected === i;
-              const isRight = feedback && feedback.correctAnswer === i;
-              const isWrong = feedback && isPicked && !feedback.isCorrect;
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  disabled={Boolean(feedback)}
-                  onClick={() => setSelected(i)}
-                  className={cn(
-                    "flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition",
-                    isRight
-                      ? "border-emerald-500 bg-emerald-50 text-emerald-900"
-                      : isWrong
-                        ? "border-rose-500 bg-rose-50 text-rose-900"
-                        : isPicked
-                          ? "border-indigo-500 bg-indigo-50 text-indigo-900"
-                          : "border-slate-200 hover:bg-slate-50"
-                  )}
-                >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current text-xs font-semibold">
-                    {String.fromCharCode(65 + i)}
-                  </span>
-                  <span>{opt}</span>
-                </button>
-              );
-            })}
+          <div className="mt-5">
+            <QuestionAnswerInput
+              questionType={current.question_type ?? "mcq"}
+              options={current.options}
+              value={selected}
+              onChange={setSelected}
+              disabled={Boolean(feedback)}
+              correctAnswer={feedback ? feedback.correctAnswer : null}
+            />
           </div>
 
           {!feedback ? (
             <div className="mt-6 flex justify-end">
-              <Button disabled={selected === null || loading} onClick={checkAnswer}>Check Answer</Button>
+              <Button disabled={!hasValidAnswer(current.question_type ?? "mcq", selected) || loading} onClick={checkAnswer}>Check Answer</Button>
             </div>
           ) : (
             <div className={cn("mt-5 rounded-xl border p-4", feedback.isCorrect ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>

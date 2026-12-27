@@ -30,6 +30,9 @@ runNodeScript("scripts/init-db.mjs");
 runNodeScript("scripts/seed.mjs");
 runNodeScript("scripts/seed-extra-exams.mjs");
 
+// 3b. Idempotent verified official PYQ batches (only imported:true files, ON CONFLICT DO NOTHING)
+runNodeScript("scripts/seed-pyq-batches.mjs");
+
 // 4. Ensure all 56 starter sample questions retain honest Sample Question source_note
 //    and rebuild FTS5 metadata index only if outdated or out of sync.
 const db = new DatabaseSync(dbPath);

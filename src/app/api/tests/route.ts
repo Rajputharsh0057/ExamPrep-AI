@@ -62,6 +62,14 @@ export async function POST(req: NextRequest) {
     conditions.push(`q.difficulty IN (${parsed.data.difficulties.map(() => "?").join(",")})`);
     params.push(...parsed.data.difficulties);
   }
+  if (parsed.data.sourceTypes && parsed.data.sourceTypes.length > 0) {
+    conditions.push(`q.source_type IN (${parsed.data.sourceTypes.map(() => "?").join(",")})`);
+    params.push(...parsed.data.sourceTypes);
+  }
+  if (parsed.data.year) {
+    conditions.push("q.year = ?");
+    params.push(parsed.data.year);
+  }
 
   const available = db
     .prepare(

@@ -1,0 +1,81 @@
+{
+  "_comment": "TEMPLATE ONLY — NOT REAL QUESTIONS. Do NOT import this file until every REPLACE_WITH_* value is filled from a verified official PDF and final answer key.",
+  "questions": [
+    {
+      "examId": 2,
+      "subjectId": 6,
+      "topicId": 10,
+      "conceptId": 27,
+      "sourceType": "pyq",
+      "sourceNote": "REPLACE_WITH_OFFICIAL_CITATION (e.g. IIT Guwahati GATE 2026 CS-1, Master Paper Q.XX)",
+      "sourceUrl": "https://gate2026.iitg.ac.in/download.html",
+      "year": 2026,
+      "shift": "CS-1 (Forenoon)",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "marks": 2,
+      "negativeMarks": 0.67,
+      "stem": "REPLACE_WITH_EXACT_QUESTION_TEXT_FROM_OFFICIAL_GATE_PDF",
+      "options": [
+        "REPLACE_WITH_OPTION_A",
+        "REPLACE_WITH_OPTION_B",
+        "REPLACE_WITH_OPTION_C",
+        "REPLACE_WITH_OPTION_D"
+      ],
+      "correctAnswer": 0,
+      "explanation": "REPLACE_WITH_OFFICIAL_KEY_REFERENCE_OR_VERIFIED_EXPLANATION",
+      "patternTag": "REPLACE_WITH_SHORT_PATTERN_TAG",
+      "tags": ["gate-cs", "2026", "official-pyq"],
+      "externalKey": "gate-cs-2026-cs1-q00-template"
+    },
+    {
+      "examId": 2,
+      "subjectId": 4,
+      "topicId": 8,
+      "conceptId": 18,
+      "sourceType": "pyq",
+      "sourceNote": "REPLACE_WITH_OFFICIAL_CITATION (e.g. IIT Guwahati GATE 2026 CS-2, Master Paper NAT Q.XX)",
+      "sourceUrl": "https://gate2026.iitg.ac.in/download.html",
+      "year": 2026,
+      "shift": "CS-2 (Afternoon)",
+      "questionType": "numerical",
+      "difficulty": "medium",
+      "marks": 1,
+      "negativeMarks": 0,
+      "stem": "REPLACE_WITH_EXACT_NUMERICAL_QUESTION_TEXT_FROM_OFFICIAL_GATE_PDF",
+      "options": [],
+      "correctAnswer": 0,
+      "explanation": "REPLACE_WITH_OFFICIAL_KEY_REFERENCE_OR_VERIFIED_EXPLANATION",
+      "patternTag": "Numerical (NAT)",
+      "tags": ["gate-cs", "2026", "nat", "official-pyq"],
+      "externalKey": "gate-cs-2026-cs2-q00-nat-template"
+    },
+    {
+      "examId": 1,
+      "subjectId": 1,
+      "topicId": 1,
+      "conceptId": 1,
+      "sourceType": "pyq",
+      "sourceNote": "REPLACE_WITH_OFFICIAL_CITATION (e.g. NTA JEE Main Archive, Session/Shift, Q.XX)",
+      "sourceUrl": "https://jeemain.nta.nic.in/document-category/archive/",
+      "year": 2025,
+      "shift": "Session 1 - Shift 1",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "marks": 4,
+      "negativeMarks": 1,
+      "stem": "REPLACE_WITH_EXACT_QUESTION_TEXT_FROM_OFFICIAL_NTA_PDF",
+      "options": [
+        "REPLACE_WITH_OPTION_A",
+        "REPLACE_WITH_OPTION_B",
+        "REPLACE_WITH_OPTION_C",
+        "REPLACE_WITH_OPTION_D"
+      ],
+      "correctAnswer": 0,
+      "explanation": "REPLACE_WITH_OFFICIAL_KEY_REFERENCE_OR_VERIFIED_EXPLANATION",
+      "patternTag": "REPLACE_WITH_SHORT_PATTERN_TAG",
+      "tags": ["jee-main", "2025", "official-pyq"],
+      "externalKey": "jee-main-2025-s1-sh1-q00-template"
+    }
+  ]
+}

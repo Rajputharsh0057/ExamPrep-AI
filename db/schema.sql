@@ -102,9 +102,11 @@ CREATE TABLE IF NOT EXISTS questions (
   concept_id INTEGER NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
   source_type TEXT NOT NULL DEFAULT 'sample' CHECK (source_type IN ('sample', 'pyq', 'practice')),
   source_note TEXT NOT NULL DEFAULT '',
+  source_url TEXT NOT NULL DEFAULT '',
+  verification_status TEXT NOT NULL DEFAULT 'sample_unverified' CHECK (verification_status IN ('verified_official', 'sample_unverified', 'ai_practice')),
   year INTEGER,
   shift TEXT NOT NULL DEFAULT '',
-  question_type TEXT NOT NULL DEFAULT 'mcq' CHECK (question_type IN ('mcq', 'numerical')),
+  question_type TEXT NOT NULL DEFAULT 'mcq' CHECK (question_type IN ('mcq', 'msq', 'numerical')),
   difficulty TEXT NOT NULL DEFAULT 'medium' CHECK (difficulty IN ('easy', 'medium', 'hard')),
   difficulty_b REAL NOT NULL DEFAULT 0.0,
   marks REAL NOT NULL DEFAULT 4,
@@ -410,4 +412,20 @@ CREATE TABLE IF NOT EXISTS exam_papers (
 );
 CREATE INDEX IF NOT EXISTS idx_exam_papers_exam ON exam_papers(exam_id, year DESC);
 
-INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('version', '1.1.0');
+CREATE TABLE IF NOT EXISTS official_pyq_sources (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  exam_id INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+  year INTEGER,
+  session_label TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL,
+  authority TEXT NOT NULL,
+  resource_type TEXT NOT NULL DEFAULT 'official_archive' CHECK (resource_type IN ('master_papers_portal', 'official_archive', 'official_pdf', 'answer_key')),
+  official_url TEXT NOT NULL,
+  verification_status TEXT NOT NULL DEFAULT 'pdf_only_not_extracted' CHECK (verification_status IN ('verified_official_link', 'pdf_only_not_extracted', 'extracted_verified')),
+  notes TEXT NOT NULL DEFAULT '',
+  checked_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(exam_id, official_url, title)
+);
+CREATE INDEX IF NOT EXISTS idx_official_pyq_sources_exam ON official_pyq_sources(exam_id, year DESC);
+
+INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('version', '1.3.0');

@@ -287,13 +287,148 @@ export default function AdminPage() {
       {tab === "questions" && (
         <Card className="p-6">
           <h2 className="text-base font-bold text-slate-900">Bulk Import Questions (JSON)</h2>
-          <p className="mt-1 text-xs text-slate-500">Use <code className="font-mono">sourceType: &quot;pyq&quot;</code> ONLY for verified official past papers, otherwise <code className="font-mono">&quot;sample&quot;</code> or <code className="font-mono">&quot;practice&quot;</code>.</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Use <code className="font-mono">sourceType: &quot;pyq&quot;</code> <strong>only</strong> for verified official past papers.
+            The server validates every field with Zod and skips duplicates via <code className="font-mono">externalKey</code>.
+          </p>
+
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
+            <p className="font-semibold text-slate-900">Required JSON Fields</p>
+            <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+              <li><code className="font-mono font-semibold">examId, subjectId, topicId, conceptId</code> — valid DB IDs</li>
+              <li><code className="font-mono font-semibold">sourceType</code> — <code className="font-mono">&quot;pyq&quot;</code> | <code className="font-mono">&quot;sample&quot;</code> | <code className="font-mono">&quot;practice&quot;</code></li>
+              <li><code className="font-mono font-semibold">sourceUrl</code> — <strong>required</strong> <code className="font-mono">https://</code> URL when <code className="font-mono">sourceType=&quot;pyq&quot;</code></li>
+              <li><code className="font-mono font-semibold">year</code> — <strong>required</strong> (1990–2030) when <code className="font-mono">sourceType=&quot;pyq&quot;</code></li>
+              <li><code className="font-mono font-semibold">questionType</code> — <code className="font-mono">&quot;mcq&quot;</code> | <code className="font-mono">&quot;msq&quot;</code> | <code className="font-mono">&quot;numerical&quot;</code></li>
+              <li><code className="font-mono font-semibold">correctAnswer</code> — <code className="font-mono">0–3</code> (MCQ), <code className="font-mono">[0, 2]</code> (MSQ), or number/text (Numerical)</li>
+              <li><code className="font-mono font-semibold">options</code> — array of choices (MCQ/MSQ) or <code className="font-mono">[]</code> (Numerical)</li>
+              <li><code className="font-mono font-semibold">stem, explanation, marks, negativeMarks, difficulty</code></li>
+            </ul>
+            <p className="mt-2 text-[11px] text-slate-500">
+              Recommended: <code className="font-mono">externalKey</code> (dedup), <code className="font-mono">shift</code>, <code className="font-mono">sourceNote</code>, <code className="font-mono">patternTag</code>, <code className="font-mono">tags</code>.
+              See <code className="font-mono">PYQ_IMPORT_GUIDE.md</code> for exact GATE CSE &amp; JEE Main IDs.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  setImportJson(
+                    JSON.stringify(
+                      [
+                        {
+                          examId: 2,
+                          subjectId: 6,
+                          topicId: 10,
+                          conceptId: 27,
+                          sourceType: "pyq",
+                          sourceNote: "REPLACE_WITH_OFFICIAL_CITATION",
+                          sourceUrl: "https://gate2026.iitg.ac.in/download.html",
+                          year: 2026,
+                          shift: "CS-1 (Forenoon)",
+                          questionType: "mcq",
+                          difficulty: "medium",
+                          marks: 2,
+                          negativeMarks: 0.67,
+                          stem: "REPLACE_WITH_EXACT_OFFICIAL_MCQ_TEXT",
+                          options: ["Option A", "Option B", "Option C", "Option D"],
+                          correctAnswer: 0,
+                          explanation: "REPLACE_WITH_OFFICIAL_KEY_REFERENCE",
+                          externalKey: "gate-cs-2026-cs1-q01",
+                        },
+                      ],
+                      null,
+                      2
+                    )
+                  )
+                }
+              >
+                Load MCQ Template
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  setImportJson(
+                    JSON.stringify(
+                      [
+                        {
+                          examId: 2,
+                          subjectId: 5,
+                          topicId: 9,
+                          conceptId: 23,
+                          sourceType: "pyq",
+                          sourceNote: "REPLACE_WITH_OFFICIAL_CITATION",
+                          sourceUrl: "https://gate2026.iitg.ac.in/download.html",
+                          year: 2026,
+                          shift: "CS-1 (Forenoon)",
+                          questionType: "msq",
+                          difficulty: "medium",
+                          marks: 2,
+                          negativeMarks: 0,
+                          stem: "REPLACE_WITH_EXACT_OFFICIAL_MSQ_TEXT",
+                          options: ["Option A", "Option B", "Option C", "Option D"],
+                          correctAnswer: [0, 2],
+                          explanation: "REPLACE_WITH_OFFICIAL_KEY_REFERENCE",
+                          externalKey: "gate-cs-2026-cs1-msq01",
+                        },
+                      ],
+                      null,
+                      2
+                    )
+                  )
+                }
+              >
+                Load MSQ Template
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  setImportJson(
+                    JSON.stringify(
+                      [
+                        {
+                          examId: 2,
+                          subjectId: 4,
+                          topicId: 8,
+                          conceptId: 18,
+                          sourceType: "pyq",
+                          sourceNote: "REPLACE_WITH_OFFICIAL_CITATION",
+                          sourceUrl: "https://gate2026.iitg.ac.in/download.html",
+                          year: 2026,
+                          shift: "CS-2 (Afternoon)",
+                          questionType: "numerical",
+                          difficulty: "medium",
+                          marks: 1,
+                          negativeMarks: 0,
+                          stem: "REPLACE_WITH_EXACT_OFFICIAL_NUMERICAL_TEXT",
+                          options: [],
+                          correctAnswer: 0,
+                          explanation: "REPLACE_WITH_OFFICIAL_KEY_REFERENCE",
+                          externalKey: "gate-cs-2026-cs2-nat01",
+                        },
+                      ],
+                      null,
+                      2
+                    )
+                  )
+                }
+              >
+                Load Numerical Template
+              </Button>
+            </div>
+          </div>
+
           <form onSubmit={bulkImport} className="mt-4 space-y-3">
             <textarea
-              rows={10}
+              rows={12}
               value={importJson}
               onChange={(e) => setImportJson(e.target.value)}
-              placeholder={`[{"examId":1,"subjectId":1,"topicId":1,"conceptId":1,"sourceType":"sample","year":2025,"difficulty":"medium","stem":"...","options":["A","B","C","D"],"correctAnswer":0,"explanation":"..."}]`}
+              placeholder={`Paste a JSON array [...] or { "questions": [...] } — click a template button above to preview all required fields.`}
               className="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs text-slate-900"
             />
             <Button type="submit">Run Transactional Bulk Import</Button>

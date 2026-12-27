@@ -126,7 +126,7 @@ const TABLE_SPECS = [
     name: "questions",
     hasSerialId: true,
     cols: [
-      "id", "exam_id", "subject_id", "topic_id", "concept_id", "source_type", "source_note",
+      "id", "exam_id", "subject_id", "topic_id", "concept_id", "source_type", "source_note", "source_url", "verification_status",
       "year", "shift", "question_type", "difficulty", "difficulty_b", "marks", "negative_marks",
       "stem", "options_json", "correct_answer_json", "explanation", "pattern_tag", "tags_json",
       "external_key", "created_by", "created_at", "updated_at",
@@ -279,6 +279,15 @@ const TABLE_SPECS = [
     nullBoolCols: [],
     tsCols: ["created_at"],
   },
+  {
+    name: "official_pyq_sources",
+    hasSerialId: true,
+    cols: ["id", "exam_id", "year", "session_label", "title", "authority", "resource_type", "official_url", "verification_status", "notes", "checked_at"],
+    jsonCols: [],
+    boolCols: [],
+    nullBoolCols: [],
+    tsCols: ["checked_at"],
+  },
 ];
 
 function parseArgs() {
@@ -297,6 +306,10 @@ function parseArgs() {
     source = path.resolve(process.cwd(), source);
   }
   return { dryRun, source };
+}
+
+function sqliteHasTable(sqliteDb, table) {
+  return Boolean(sqliteDb.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table));
 }
 
 function sqliteHasColumn(sqliteDb, table, col) {
@@ -325,6 +338,10 @@ async function main() {
   const totalQuestions = sqlite.prepare("SELECT COUNT(*) AS c FROM questions").get().c;
 
   for (const spec of TABLE_SPECS) {
+    if (!sqliteHasTable(sqlite, spec.name)) {
+      sqliteCounts[spec.name] = 0;
+      continue;
+    }
     const row = sqlite.prepare(`SELECT COUNT(*) AS c FROM ${spec.name}`).get();
     sqliteCounts[spec.name] = row.c;
   }
@@ -356,6 +373,9 @@ async function main() {
     await client.query("BEGIN");
 
     for (const spec of TABLE_SPECS) {
+      if (!sqliteHasTable(sqlite, spec.name)) {
+        continue;
+      }
       const existingCols = spec.cols.filter((c) => sqliteHasColumn(sqlite, spec.name, c));
       const selectSql = `SELECT ${existingCols.join(", ")} FROM ${spec.name}`;
       const rows = sqlite.prepare(selectSql).all();
@@ -378,6 +398,15 @@ async function main() {
           if (spec.nullBoolCols.includes(col)) return toBool(raw, true);
           if (spec.tsCols.includes(col)) return toPgTimestamp(raw);
           if (col === "source_note" && (raw === null || raw === undefined)) return "";
+          if (col === "source_url" && (raw === null || raw === undefined)) return "";
+          if (col === "verification_status" && (raw === null || raw === undefined)) {
+            if (spec.name === "questions") {
+              if (row.source_type === "pyq" && row.source_url) return "verified_official";
+              if (row.source_type === "practice") return "ai_practice";
+              return "sample_unverified";
+            }
+            return "pdf_only_not_extracted";
+          }
           return raw === undefined ? null : raw;
         });
         await client.query(insertSql, values);

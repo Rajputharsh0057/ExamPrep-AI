@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { computeSm2, estimateRetention } from "../src/lib/algorithms/sm2";
 import { fisherInformation, rankAdaptiveCandidates, raschProbability, updateMastery, updateTheta } from "../src/lib/algorithms/irt";
 import { computeTopologicalLayers, findWeakPrerequisites, wouldCreateCycle } from "../src/lib/algorithms/dag";
-import { checkAnswerCorrect, scoreItem } from "../src/lib/algorithms/scoring";
+import { checkAnswerCorrect, scoreItem, validateMcqAnswer, validateMsqAnswer, validateNumericalAnswer } from "../src/lib/algorithms/scoring";
 import { hashPassword, verifyPassword } from "../src/lib/auth";
 import { sanitizeFtsQuery } from "../src/lib/format";
 
@@ -119,19 +119,62 @@ describe("Concept Dependency DAG", () => {
 });
 
 describe("Mock Test Scoring & FTS Sanitizer", () => {
-  it("grades MCQ, numerical, and skipped items accurately", () => {
+  it("grades MCQ, MSQ, numerical, and skipped items accurately", () => {
+    // MCQ
+    assert.equal(validateMcqAnswer(2, 2), true);
+    assert.equal(validateMcqAnswer(2, 1), false);
+    assert.equal(validateMcqAnswer(2, [2]), false);
     assert.equal(checkAnswerCorrect("mcq", "2", 2), true);
     assert.equal(checkAnswerCorrect("mcq", "2", 1), false);
+
+    // MSQ — exact full-set match required, order-independent, duplicates ignored
+    assert.equal(validateMsqAnswer([0, 2], [0, 2]), true);
+    assert.equal(validateMsqAnswer([0, 2], [2, 0]), true);
+    assert.equal(validateMsqAnswer([0, 2], [2, 0, 2]), true);
+    assert.equal(validateMsqAnswer([0, 2], [0]), false, "Partial MSQ must be marked wrong");
+    assert.equal(validateMsqAnswer([0, 2], [0, 1, 2]), false, "Extra MSQ option must be marked wrong");
+    assert.equal(validateMsqAnswer([0, 2], []), false);
+    assert.equal(checkAnswerCorrect("msq", "[1, 3]", [3, 1]), true);
+    assert.equal(checkAnswerCorrect("msq", "[1, 3]", [1]), false);
+
+    // Numerical (NAT) — 1% tolerance, rejects blank / NaN / array
+    assert.equal(validateNumericalAnswer(3.14, 3.141), true);
+    assert.equal(validateNumericalAnswer(100, 100.9), true);
+    assert.equal(validateNumericalAnswer(100, 105), false);
+    assert.equal(validateNumericalAnswer(42, "not-a-number"), false);
+    assert.equal(validateNumericalAnswer(42, [42]), false);
     assert.equal(checkAnswerCorrect("numerical", "3.14", 3.141), true);
 
-    const right = scoreItem({ question_type: "mcq", correct_answer_json: "1", marks: 4, negative_marks: 1 }, 1);
-    assert.deepEqual(right, { attempted: true, isCorrect: true, marksAwarded: 4 });
+    // Negative marking & skipped handling
+    const mcqRight = scoreItem({ question_type: "mcq", correct_answer_json: "1", marks: 4, negative_marks: 1 }, 1);
+    assert.deepEqual(mcqRight, { attempted: true, isCorrect: true, marksAwarded: 4 });
 
-    const wrong = scoreItem({ question_type: "mcq", correct_answer_json: "1", marks: 4, negative_marks: 1 }, 0);
-    assert.deepEqual(wrong, { attempted: true, isCorrect: false, marksAwarded: -1 });
+    const mcqWrong = scoreItem({ question_type: "mcq", correct_answer_json: "1", marks: 4, negative_marks: 1 }, 0);
+    assert.deepEqual(mcqWrong, { attempted: true, isCorrect: false, marksAwarded: -1 });
 
-    const skip = scoreItem({ question_type: "mcq", correct_answer_json: "1", marks: 4, negative_marks: 1 }, null);
-    assert.deepEqual(skip, { attempted: false, isCorrect: null, marksAwarded: 0 });
+    const mcqSkip = scoreItem({ question_type: "mcq", correct_answer_json: "1", marks: 4, negative_marks: 1 }, null);
+    assert.deepEqual(mcqSkip, { attempted: false, isCorrect: null, marksAwarded: 0 });
+
+    // MSQ with 0 negative marking (GATE standard)
+    const msqZeroNegWrong = scoreItem({ question_type: "msq", correct_answer_json: "[0,2]", marks: 2, negative_marks: 0 }, [0]);
+    assert.deepEqual(msqZeroNegWrong, { attempted: true, isCorrect: false, marksAwarded: 0 });
+
+    // MSQ with explicit negative marking
+    const msqNegWrong = scoreItem({ question_type: "msq", correct_answer_json: "[0,2]", marks: 4, negative_marks: 1 }, [0, 1, 2]);
+    assert.deepEqual(msqNegWrong, { attempted: true, isCorrect: false, marksAwarded: -1 });
+
+    const msqRight = scoreItem({ question_type: "msq", correct_answer_json: "[0,2]", marks: 2, negative_marks: 0 }, [2, 0]);
+    assert.deepEqual(msqRight, { attempted: true, isCorrect: true, marksAwarded: 2 });
+
+    const msqEmptySkip = scoreItem({ question_type: "msq", correct_answer_json: "[0,2]", marks: 2, negative_marks: 0 }, []);
+    assert.deepEqual(msqEmptySkip, { attempted: false, isCorrect: null, marksAwarded: 0 });
+
+    // Numerical scoring (wrong with 0 neg vs explicit neg)
+    const numWrongZeroNeg = scoreItem({ question_type: "numerical", correct_answer_json: "42", marks: 2, negative_marks: 0 }, "99");
+    assert.deepEqual(numWrongZeroNeg, { attempted: true, isCorrect: false, marksAwarded: 0 });
+
+    const numWrongNeg = scoreItem({ question_type: "numerical", correct_answer_json: "42", marks: 4, negative_marks: 1 }, "99");
+    assert.deepEqual(numWrongNeg, { attempted: true, isCorrect: false, marksAwarded: -1 });
   });
 
   it("sanitizes FTS5 queries safely", () => {

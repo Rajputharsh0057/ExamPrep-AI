@@ -149,14 +149,19 @@ export function buildTutorSystemContext(
 
     if (q) {
       const opts = safeJsonParse<string[]>(q.options_json, []);
-      const ans = safeJsonParse<number | string>(q.correct_answer_json, "");
+      const ans = safeJsonParse<number | number[] | string>(q.correct_answer_json, "");
+      const formattedAns = Array.isArray(ans)
+        ? ans.map((i) => String.fromCharCode(65 + i)).join(", ")
+        : typeof ans === "number" && opts.length > 0
+          ? String.fromCharCode(65 + ans)
+          : String(ans);
       const label = q.source_type === "pyq" ? "Official PYQ" : "Sample Practice Question";
       lines.push(
         "",
         `Active Question (${label} · ${q.subject_name} · ${q.concept_name} · ${q.difficulty}${q.year ? ` · ${q.year}` : ""}):`,
         q.stem,
         ...opts.map((o, i) => `  ${String.fromCharCode(65 + i)}) ${o}`),
-        `Verified Correct Answer: ${typeof ans === "number" ? String.fromCharCode(65 + ans) : ans}`,
+        `Verified Correct Answer: ${formattedAns}`,
         `Reference Explanation: ${q.explanation}`,
         `Pattern Tag: ${q.pattern_tag}`
       );

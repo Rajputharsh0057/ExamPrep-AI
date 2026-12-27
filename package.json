@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:init": "node scripts/init-db.mjs",
     "db:seed": "node scripts/seed.mjs",
+    "db:backup": "node scripts/backup-db.mjs --verify-restore",
+    "db:check": "node scripts/db-integrity-check.mjs",
     "pg:init": "node scripts/pg-init.mjs",
     "pg:dry-run": "node scripts/migrate-sqlite-to-pg.mjs --dry-run",
     "pg:migrate": "node scripts/migrate-sqlite-to-pg.mjs",

@@ -315,8 +315,10 @@ const EXTRA_EXAMS = [
 let inserted = 0;
 db.exec("BEGIN");
 try {
-  // Ensure existing starter questions are honestly marked 'sample' (not fabricated official PYQs)
-  db.prepare("UPDATE questions SET source_type = 'sample' WHERE external_key LIKE 'jee-%' OR external_key LIKE 'gate-%' OR external_key LIKE 'neet-%'").run();
+  // Ensure existing starter questions are honestly marked 'sample' (NEVER downgrade verified_official PYQs)
+  db.prepare(
+    "UPDATE questions SET source_type = 'sample' WHERE verification_status <> 'verified_official' AND (external_key LIKE 'jee-%' OR external_key LIKE 'gate-%' OR external_key LIKE 'neet-%')"
+  ).run();
 
   const upsertExam = db.prepare(`
     INSERT INTO exams (slug, name, short_name, category, description, total_marks, duration_minutes, default_positive_marks, default_negative_marks)

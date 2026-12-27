@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Activity, Bot, Brain, CheckCircle2, Play, RotateCcw, XCircle } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Badge, Button, Card, DifficultyBadge, ErrorBanner, LoadingState, PageHeader, Select } from "@/components/ui";
+import { hasValidAnswer, QuestionAnswerInput, type AnswerValue, type QuestionType } from "@/components/QuestionAnswerInput";
 import { cn, formatPercent } from "@/lib/format";
 
 interface AbilityState {
@@ -23,6 +24,7 @@ interface NextQuestion {
   difficulty_b: number;
   year: number | null;
   pattern_tag: string;
+  question_type?: QuestionType;
   stem: string;
   options: string[];
 }
@@ -43,10 +45,10 @@ export default function AdaptivePage() {
   const [question, setQuestion] = useState<NextQuestion | null>(null);
   const [selection, setSelection] = useState<SelectionMeta | null>(null);
   const [done, setDone] = useState(false);
-  const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
+  const [selectedOpt, setSelectedOpt] = useState<AnswerValue>(null);
   const [confidence, setConfidence] = useState(2);
   const [startedAt, setStartedAt] = useState(Date.now());
-  const [feedback, setFeedback] = useState<{ isCorrect: boolean; correctAnswer: number; explanation: string; thetaAfter: number; masteryAfter: number } | null>(null);
+  const [feedback, setFeedback] = useState<{ isCorrect: boolean; correctAnswer: AnswerValue; explanation: string; thetaAfter: number; masteryAfter: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -99,7 +101,7 @@ export default function AdaptivePage() {
   }
 
   async function submitAnswer() {
-    if (!question || selectedOpt === null) return;
+    if (!question || !hasValidAnswer(question.question_type ?? "mcq", selectedOpt)) return;
     setLoading(true);
     setError(null);
     try {
@@ -222,35 +224,15 @@ export default function AdaptivePage() {
 
               <p className="mt-4 text-base font-medium leading-relaxed text-slate-900">{question.stem}</p>
 
-              <div className="mt-5 space-y-2.5">
-                {question.options.map((opt, idx) => {
-                  const isPicked = selectedOpt === idx;
-                  const isRight = feedback && feedback.correctAnswer === idx;
-                  const isWrong = feedback && isPicked && !feedback.isCorrect;
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      disabled={Boolean(feedback)}
-                      onClick={() => setSelectedOpt(idx)}
-                      className={cn(
-                        "flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition",
-                        isRight
-                          ? "border-emerald-500 bg-emerald-50 text-emerald-900"
-                          : isWrong
-                            ? "border-rose-500 bg-rose-50 text-rose-900"
-                            : isPicked
-                              ? "border-indigo-500 bg-indigo-50 text-indigo-900"
-                              : "border-slate-200 hover:bg-slate-50"
-                      )}
-                    >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current text-xs font-semibold">
-                        {String.fromCharCode(65 + idx)}
-                      </span>
-                      <span>{opt}</span>
-                    </button>
-                  );
-                })}
+              <div className="mt-5">
+                <QuestionAnswerInput
+                  questionType={question.question_type ?? "mcq"}
+                  options={question.options}
+                  value={selectedOpt}
+                  onChange={setSelectedOpt}
+                  disabled={Boolean(feedback)}
+                  correctAnswer={feedback ? feedback.correctAnswer : null}
+                />
               </div>
 
               {!feedback ? (
@@ -268,7 +250,7 @@ export default function AdaptivePage() {
                       </button>
                     ))}
                   </div>
-                  <Button disabled={selectedOpt === null || loading} onClick={submitAnswer}>Submit &amp; Recalibrate θ</Button>
+                  <Button disabled={!hasValidAnswer(question.question_type ?? "mcq", selectedOpt) || loading} onClick={submitAnswer}>Submit &amp; Recalibrate θ</Button>
                 </div>
               ) : (
                 <div className={cn("mt-5 rounded-xl border p-4", feedback.isCorrect ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>

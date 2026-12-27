@@ -10,7 +10,7 @@ export function ExplainMistakeButton({
   selectedAnswer,
 }: {
   questionId: number;
-  selectedAnswer: number | string;
+  selectedAnswer: number | number[] | string;
 }) {
   const [loading, setLoading] = useState(false);
   const [explanation, setExplanation] = useState<string | null>(null);

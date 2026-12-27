@@ -1,12 +1,37 @@
 import React from "react";
+import { ShieldCheck, Sparkles, AlertTriangle } from "lucide-react";
 import { Badge } from "./ui";
 
-export function SourceBadge({ sourceType }: { sourceType?: string }) {
-  if (sourceType === "pyq") {
-    return <Badge tone="emerald">Official PYQ</Badge>;
+export function SourceBadge({
+  sourceType,
+  verificationStatus,
+}: {
+  sourceType?: string;
+  verificationStatus?: string;
+}) {
+  if (sourceType === "pyq" && verificationStatus === "verified_official") {
+    return (
+      <Badge tone="emerald">
+        <ShieldCheck className="h-3 w-3" />
+        Verified Official PYQ
+      </Badge>
+    );
   }
-  if (sourceType === "practice") {
-    return <Badge tone="sky">Practice</Badge>;
+  if (sourceType === "pyq") {
+    return (
+      <Badge tone="amber">
+        <AlertTriangle className="h-3 w-3" />
+        PYQ (Pending Verification)
+      </Badge>
+    );
+  }
+  if (sourceType === "practice" || verificationStatus === "ai_practice") {
+    return (
+      <Badge tone="sky">
+        <Sparkles className="h-3 w-3" />
+        AI Practice
+      </Badge>
+    );
   }
   return (
     <Badge tone="amber">

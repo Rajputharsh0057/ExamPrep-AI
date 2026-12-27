@@ -8,6 +8,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Badge, Card, DifficultyBadge, ErrorBanner, LoadingState, PageHeader, StatCard } from "@/components/ui";
 import { ExplainMistakeButton } from "@/components/ExplainMistakeButton";
 import { SourceBadge } from "@/components/SourceBadge";
+import { formatAnswerSummary, type AnswerValue, type QuestionType } from "@/components/QuestionAnswerInput";
 import { cn, formatDuration, formatPercent } from "@/lib/format";
 
 interface ResultsPayload {
@@ -34,8 +35,9 @@ interface ResultsPayload {
     question_id: number;
     stem: string;
     options: string[];
-    selectedAnswer: number | null;
-    correctAnswer: number;
+    question_type?: QuestionType;
+    selectedAnswer: AnswerValue;
+    correctAnswer: AnswerValue;
     explanation: string;
     is_correct: number | null;
     marks_awarded: number;
@@ -156,28 +158,43 @@ export default function MockTestResultsPage() {
             </div>
 
             <p className="mt-3 text-sm font-medium text-slate-900">{it.stem}</p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {it.options.map((opt, idx) => {
-                const isRight = idx === it.correctAnswer;
-                const isPicked = idx === it.selectedAnswer;
-                return (
-                  <div
-                    key={idx}
-                    className={cn(
-                      "rounded-lg border px-3 py-2 text-xs",
-                      isRight
-                        ? "border-emerald-400 bg-emerald-50 text-emerald-900 font-medium"
-                        : isPicked
-                          ? "border-rose-400 bg-rose-50 text-rose-900"
-                          : "border-slate-200 text-slate-700"
-                    )}
-                  >
-                    <span className="mr-1.5 font-bold">{String.fromCharCode(65 + idx)}.</span>
-                    {opt}
-                  </div>
-                );
-              })}
-            </div>
+            {(it.question_type ?? "mcq") === "numerical" ? (
+              <div className="mt-3 flex flex-wrap gap-3 text-xs">
+                <span className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                  Your Answer: <strong className="font-mono">{formatAnswerSummary("numerical", it.selectedAnswer)}</strong>
+                </span>
+                <span className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-emerald-900">
+                  Correct Answer: <strong className="font-mono">{formatAnswerSummary("numerical", it.correctAnswer)}</strong>
+                </span>
+              </div>
+            ) : (
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {it.options.map((opt, idx) => {
+                  const isRight = Array.isArray(it.correctAnswer)
+                    ? it.correctAnswer.includes(idx)
+                    : idx === it.correctAnswer;
+                  const isPicked = Array.isArray(it.selectedAnswer)
+                    ? it.selectedAnswer.includes(idx)
+                    : idx === it.selectedAnswer;
+                  return (
+                    <div
+                      key={idx}
+                      className={cn(
+                        "rounded-lg border px-3 py-2 text-xs",
+                        isRight
+                          ? "border-emerald-400 bg-emerald-50 text-emerald-900 font-medium"
+                          : isPicked
+                            ? "border-rose-400 bg-rose-50 text-rose-900"
+                            : "border-slate-200 text-slate-700"
+                      )}
+                    >
+                      <span className="mr-1.5 font-bold">{String.fromCharCode(65 + idx)}.</span>
+                      {opt}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
               <span className="font-semibold text-slate-900">Explanation: </span>
