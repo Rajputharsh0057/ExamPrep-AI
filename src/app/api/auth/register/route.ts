@@ -43,12 +43,20 @@ export async function POST(req: NextRequest) {
   }
 
   const passwordHash = hashPassword(parsed.data.password);
-  const result = db
-    .prepare(
-      `INSERT INTO users (email, name, password_hash, role, target_exam_id)
-       VALUES (?, ?, ?, 'student', ?)`
-    )
-    .run(email, parsed.data.name, passwordHash, targetExamId);
+  let result;
+  try {
+    result = db
+      .prepare(
+        `INSERT INTO users (email, name, password_hash, role, target_exam_id)
+         VALUES (?, ?, ?, 'student', ?)`
+      )
+      .run(email, parsed.data.name, passwordHash, targetExamId);
+  } catch (err) {
+    if (err instanceof Error && /UNIQUE constraint failed/i.test(err.message)) {
+      return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
+    }
+    throw err;
+  }
 
   const userId = Number(result.lastInsertRowid);
   const { token, expiresAt } = createSession(userId, userAgent, ip);

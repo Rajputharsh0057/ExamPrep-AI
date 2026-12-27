@@ -48,6 +48,11 @@ export async function POST(req: NextRequest) {
   if (!examId || !title) {
     return NextResponse.json({ error: "examId and title are required." }, { status: 400 });
   }
+  const db = getDb();
+  const examExists = db.prepare("SELECT id FROM exams WHERE id = ?").get(examId);
+  if (!examExists) {
+    return NextResponse.json({ error: "Selected exam not found." }, { status: 404 });
+  }
   if (!["sample_guide", "official_pyq"].includes(sourceType)) {
     return NextResponse.json({ error: "Invalid sourceType." }, { status: 400 });
   }
@@ -71,7 +76,6 @@ export async function POST(req: NextRequest) {
   const fullPath = path.join(papersDir, storedName);
   fs.writeFileSync(fullPath, buffer);
 
-  const db = getDb();
   const year = yearRaw ? Number(yearRaw) : null;
   const res = db
     .prepare(
