@@ -48,6 +48,9 @@ export async function DELETE(_req: NextRequest, context: { params: Promise<{ id:
 
   const { id } = await context.params;
   const noteId = Number(id);
+  if (!Number.isInteger(noteId) || noteId <= 0) {
+    return NextResponse.json({ error: "Invalid note id" }, { status: 400 });
+  }
   const db = getDb();
   const res = db.prepare("DELETE FROM user_notes WHERE id = ? AND user_id = ?").run(noteId, user.id);
   if (res.changes === 0) return NextResponse.json({ error: "Note not found" }, { status: 404 });

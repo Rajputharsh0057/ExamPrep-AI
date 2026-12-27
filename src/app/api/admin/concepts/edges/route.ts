@@ -27,6 +27,12 @@ export async function POST(req: NextRequest) {
   }
 
   const db = getDb();
+  const prereqExists = db.prepare("SELECT id FROM concepts WHERE id = ?").get(prerequisiteId);
+  const conceptExists = db.prepare("SELECT id FROM concepts WHERE id = ?").get(conceptId);
+  if (!prereqExists || !conceptExists) {
+    return NextResponse.json({ error: "Prerequisite or target concept not found." }, { status: 400 });
+  }
+
   const existingEdges = db.prepare("SELECT prerequisite_id, concept_id FROM concept_edges").all() as Array<{
     prerequisite_id: number;
     concept_id: number;

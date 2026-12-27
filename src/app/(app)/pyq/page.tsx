@@ -162,7 +162,7 @@ function PyqBankInner() {
     <div>
       <PageHeader
         title="Question Bank"
-        description={`Real SQLite FTS5 search across ${total} matching questions. Starter items are explicitly labeled Sample Question — NOT verified official PYQs.`}
+        description={`Full-text database search across ${total} matching questions. Starter items are explicitly labeled Sample Question — NOT verified official PYQs.`}
       />
 
       <Card className="mb-5 p-4">

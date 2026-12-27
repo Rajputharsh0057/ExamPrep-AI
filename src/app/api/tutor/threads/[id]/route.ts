@@ -33,6 +33,9 @@ export async function DELETE(_req: NextRequest, context: { params: Promise<{ id:
 
   const { id } = await context.params;
   const threadId = Number(id);
+  if (!Number.isInteger(threadId) || threadId <= 0) {
+    return NextResponse.json({ error: "Invalid thread id" }, { status: 400 });
+  }
   const db = getDb();
   const res = db.prepare("DELETE FROM tutor_threads WHERE id = ? AND user_id = ?").run(threadId, user.id);
   if (res.changes === 0) return NextResponse.json({ error: "Thread not found" }, { status: 404 });

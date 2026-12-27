@@ -91,7 +91,7 @@ export default function StudyTimerPage() {
 
   return (
     <div>
-      <PageHeader title="Study-Time Tracker" description="Track focused Pomodoro blocks and persist every completed session directly to SQLite." />
+      <PageHeader title="Study-Time Tracker" description="Track focused Pomodoro blocks and persist every completed session directly to the database." />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <StatCard label="Today's Focus" value={`${data.todayMinutes} min`} sub={`${goalPct}% of ${data.dailyGoalMinutes} min goal`} icon={<Timer className="h-5 w-5" />} tone="indigo" />

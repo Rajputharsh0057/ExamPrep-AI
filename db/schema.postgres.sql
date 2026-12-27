@@ -1,5 +1,6 @@
--- PostgreSQL production migration schema for ExamPrep AI (multi-instance cloud deployments)
--- Compatible with PostgreSQL 15+, Supabase, Neon, AWS RDS.
+-- PostgreSQL schema for ExamPrep AI (v2.0.0-pg)
+-- Fully compatible with Neon PostgreSQL Free, Supabase, RDS, and PostgreSQL 15+.
+-- Safe & idempotent: uses CREATE TABLE IF NOT EXISTS / CREATE INDEX IF NOT EXISTS.
 
 CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -8,7 +9,7 @@ CREATE TABLE IF NOT EXISTS schema_meta (
 );
 
 CREATE TABLE IF NOT EXISTS exams (
-  id BIGSERIAL PRIMARY KEY,
+  id SERIAL PRIMARY KEY,
   slug TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   short_name TEXT NOT NULL,
@@ -22,12 +23,12 @@ CREATE TABLE IF NOT EXISTS exams (
 );
 
 CREATE TABLE IF NOT EXISTS users (
-  id BIGSERIAL PRIMARY KEY,
-  email TEXT NOT NULL UNIQUE,
+  id SERIAL PRIMARY KEY,
+  email TEXT NOT NULL,
   name TEXT NOT NULL,
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('student', 'admin')),
-  target_exam_id BIGINT REFERENCES exams(id) ON DELETE SET NULL,
+  target_exam_id INTEGER REFERENCES exams(id) ON DELETE SET NULL,
   daily_goal_minutes INTEGER NOT NULL DEFAULT 90,
   exam_date DATE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -36,28 +37,31 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email));
 
 CREATE TABLE IF NOT EXISTS sessions (
-  id BIGSERIAL PRIMARY KEY,
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   token_hash TEXT NOT NULL UNIQUE,
   user_agent TEXT NOT NULL DEFAULT '',
   ip_hash TEXT NOT NULL DEFAULT '',
   expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
 
 CREATE TABLE IF NOT EXISTS subjects (
-  id BIGSERIAL PRIMARY KEY,
-  exam_id BIGINT NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  exam_id INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
   slug TEXT NOT NULL,
   name TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
   sort_order INTEGER NOT NULL DEFAULT 0,
   UNIQUE(exam_id, slug)
 );
+CREATE INDEX IF NOT EXISTS idx_subjects_exam ON subjects(exam_id);
 
 CREATE TABLE IF NOT EXISTS topics (
-  id BIGSERIAL PRIMARY KEY,
-  subject_id BIGINT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
   slug TEXT NOT NULL,
   name TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
@@ -65,10 +69,11 @@ CREATE TABLE IF NOT EXISTS topics (
   sort_order INTEGER NOT NULL DEFAULT 0,
   UNIQUE(subject_id, slug)
 );
+CREATE INDEX IF NOT EXISTS idx_topics_subject ON topics(subject_id);
 
 CREATE TABLE IF NOT EXISTS concepts (
-  id BIGSERIAL PRIMARY KEY,
-  topic_id BIGINT NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
   slug TEXT NOT NULL,
   name TEXT NOT NULL,
   summary TEXT NOT NULL DEFAULT '',
@@ -77,23 +82,26 @@ CREATE TABLE IF NOT EXISTS concepts (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE(topic_id, slug)
 );
+CREATE INDEX IF NOT EXISTS idx_concepts_topic ON concepts(topic_id);
 
 CREATE TABLE IF NOT EXISTS concept_edges (
-  id BIGSERIAL PRIMARY KEY,
-  prerequisite_id BIGINT NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
-  concept_id BIGINT NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  prerequisite_id INTEGER NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
+  concept_id INTEGER NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
   weight DOUBLE PRECISION NOT NULL DEFAULT 1.0 CHECK (weight > 0 AND weight <= 1.0),
   rationale TEXT NOT NULL DEFAULT '',
   CHECK (prerequisite_id <> concept_id),
   UNIQUE(prerequisite_id, concept_id)
 );
+CREATE INDEX IF NOT EXISTS idx_concept_edges_prereq ON concept_edges(prerequisite_id);
+CREATE INDEX IF NOT EXISTS idx_concept_edges_concept ON concept_edges(concept_id);
 
 CREATE TABLE IF NOT EXISTS questions (
-  id BIGSERIAL PRIMARY KEY,
-  exam_id BIGINT NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
-  subject_id BIGINT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
-  topic_id BIGINT NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
-  concept_id BIGINT NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  exam_id INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+  subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+  topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+  concept_id INTEGER NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
   source_type TEXT NOT NULL DEFAULT 'sample' CHECK (source_type IN ('sample', 'pyq', 'practice')),
   source_note TEXT NOT NULL DEFAULT '',
   year INTEGER,
@@ -110,19 +118,32 @@ CREATE TABLE IF NOT EXISTS questions (
   pattern_tag TEXT NOT NULL DEFAULT 'Conceptual',
   tags_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   external_key TEXT UNIQUE,
-  created_by BIGINT REFERENCES users(id) ON DELETE SET NULL,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
   search_vector tsvector GENERATED ALWAYS AS (
-    to_tsvector('english', coalesce(stem, '') || ' ' || coalesce(explanation, '') || ' ' || coalesce(pattern_tag, ''))
+    to_tsvector(
+      'simple',
+      coalesce(stem, '') || ' ' ||
+      coalesce(explanation, '') || ' ' ||
+      coalesce(pattern_tag, '') || ' ' ||
+      coalesce(shift, '') || ' ' ||
+      coalesce(source_note, '') || ' ' ||
+      coalesce(year::text, '')
+    )
   ) STORED,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_questions_exam_year ON questions(exam_id, year);
+CREATE INDEX IF NOT EXISTS idx_questions_subject ON questions(subject_id);
+CREATE INDEX IF NOT EXISTS idx_questions_topic ON questions(topic_id);
+CREATE INDEX IF NOT EXISTS idx_questions_concept ON questions(concept_id);
+CREATE INDEX IF NOT EXISTS idx_questions_difficulty ON questions(difficulty, difficulty_b);
 CREATE INDEX IF NOT EXISTS idx_questions_fts ON questions USING GIN (search_vector);
 
 CREATE TABLE IF NOT EXISTS test_sessions (
-  id BIGSERIAL PRIMARY KEY,
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  exam_id BIGINT NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exam_id INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
   mode TEXT NOT NULL DEFAULT 'custom' CHECK (mode IN ('full', 'subject', 'custom')),
   config_json JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -141,11 +162,13 @@ CREATE TABLE IF NOT EXISTS test_sessions (
   wrong_count INTEGER NOT NULL DEFAULT 0,
   unattempted_count INTEGER NOT NULL DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS idx_test_sessions_user ON test_sessions(user_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_test_sessions_exam_status ON test_sessions(exam_id, status);
 
 CREATE TABLE IF NOT EXISTS test_items (
-  id BIGSERIAL PRIMARY KEY,
-  test_session_id BIGINT NOT NULL REFERENCES test_sessions(id) ON DELETE CASCADE,
-  question_id BIGINT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  test_session_id INTEGER NOT NULL REFERENCES test_sessions(id) ON DELETE CASCADE,
+  question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
   position INTEGER NOT NULL,
   status TEXT NOT NULL DEFAULT 'not_visited' CHECK (status IN ('not_visited', 'not_answered', 'answered', 'marked_review', 'answered_marked')),
   selected_answer_json JSONB,
@@ -156,13 +179,14 @@ CREATE TABLE IF NOT EXISTS test_items (
   UNIQUE(test_session_id, question_id),
   UNIQUE(test_session_id, position)
 );
+CREATE INDEX IF NOT EXISTS idx_test_items_session ON test_items(test_session_id, position);
 
 CREATE TABLE IF NOT EXISTS question_attempts (
-  id BIGSERIAL PRIMARY KEY,
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  question_id BIGINT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
   mode TEXT NOT NULL DEFAULT 'pyq' CHECK (mode IN ('pyq', 'mock', 'adaptive', 'revision')),
-  test_session_id BIGINT REFERENCES test_sessions(id) ON DELETE SET NULL,
+  test_session_id INTEGER REFERENCES test_sessions(id) ON DELETE SET NULL,
   selected_answer_json JSONB NOT NULL,
   is_correct BOOLEAN NOT NULL,
   marks_awarded DOUBLE PRECISION NOT NULL DEFAULT 0,
@@ -173,18 +197,21 @@ CREATE TABLE IF NOT EXISTS question_attempts (
   theta_after DOUBLE PRECISION,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_attempts_user_time ON question_attempts(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_attempts_user_question ON question_attempts(user_id, question_id);
+CREATE INDEX IF NOT EXISTS idx_attempts_question ON question_attempts(question_id);
 
 CREATE TABLE IF NOT EXISTS bookmarks (
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  question_id BIGINT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
   note TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (user_id, question_id)
 );
 
 CREATE TABLE IF NOT EXISTS concept_mastery (
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  concept_id BIGINT NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  concept_id INTEGER NOT NULL REFERENCES concepts(id) ON DELETE CASCADE,
   mastery_score DOUBLE PRECISION NOT NULL DEFAULT 0.0 CHECK (mastery_score >= 0 AND mastery_score <= 1),
   attempts_count INTEGER NOT NULL DEFAULT 0,
   correct_count INTEGER NOT NULL DEFAULT 0,
@@ -195,9 +222,9 @@ CREATE TABLE IF NOT EXISTS concept_mastery (
 );
 
 CREATE TABLE IF NOT EXISTS student_ability (
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   scope_type TEXT NOT NULL CHECK (scope_type IN ('overall', 'exam', 'subject')),
-  scope_id BIGINT NOT NULL DEFAULT 0,
+  scope_id INTEGER NOT NULL DEFAULT 0,
   theta DOUBLE PRECISION NOT NULL DEFAULT 0.0,
   samples INTEGER NOT NULL DEFAULT 0,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -205,11 +232,11 @@ CREATE TABLE IF NOT EXISTS student_ability (
 );
 
 CREATE TABLE IF NOT EXISTS revision_cards (
-  id BIGSERIAL PRIMARY KEY,
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   card_type TEXT NOT NULL CHECK (card_type IN ('question', 'concept')),
-  question_id BIGINT REFERENCES questions(id) ON DELETE CASCADE,
-  concept_id BIGINT REFERENCES concepts(id) ON DELETE CASCADE,
+  question_id INTEGER REFERENCES questions(id) ON DELETE CASCADE,
+  concept_id INTEGER REFERENCES concepts(id) ON DELETE CASCADE,
   ease_factor DOUBLE PRECISION NOT NULL DEFAULT 2.5,
   interval_days INTEGER NOT NULL DEFAULT 1,
   repetitions INTEGER NOT NULL DEFAULT 0,
@@ -224,11 +251,14 @@ CREATE TABLE IF NOT EXISTS revision_cards (
     (card_type = 'concept' AND concept_id IS NOT NULL AND question_id IS NULL)
   )
 );
+CREATE UNIQUE INDEX IF NOT EXISTS idx_revision_user_question ON revision_cards(user_id, question_id) WHERE question_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_revision_user_concept ON revision_cards(user_id, concept_id) WHERE concept_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_revision_user_due ON revision_cards(user_id, due_at);
 
 CREATE TABLE IF NOT EXISTS revision_logs (
-  id BIGSERIAL PRIMARY KEY,
-  card_id BIGINT NOT NULL REFERENCES revision_cards(id) ON DELETE CASCADE,
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  card_id INTEGER NOT NULL REFERENCES revision_cards(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   quality INTEGER NOT NULL CHECK (quality BETWEEN 0 AND 5),
   prev_interval INTEGER NOT NULL,
   next_interval INTEGER NOT NULL,
@@ -236,21 +266,23 @@ CREATE TABLE IF NOT EXISTS revision_logs (
   next_ease DOUBLE PRECISION NOT NULL,
   reviewed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_revision_logs_user ON revision_logs(user_id, reviewed_at DESC);
 
 CREATE TABLE IF NOT EXISTS tutor_threads (
-  id BIGSERIAL PRIMARY KEY,
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
-  exam_id BIGINT REFERENCES exams(id) ON DELETE SET NULL,
-  question_id BIGINT REFERENCES questions(id) ON DELETE SET NULL,
-  concept_id BIGINT REFERENCES concepts(id) ON DELETE SET NULL,
+  exam_id INTEGER REFERENCES exams(id) ON DELETE SET NULL,
+  question_id INTEGER REFERENCES questions(id) ON DELETE SET NULL,
+  concept_id INTEGER REFERENCES concepts(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_tutor_threads_user ON tutor_threads(user_id, updated_at DESC);
 
 CREATE TABLE IF NOT EXISTS tutor_messages (
-  id BIGSERIAL PRIMARY KEY,
-  thread_id BIGINT NOT NULL REFERENCES tutor_threads(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  thread_id INTEGER NOT NULL REFERENCES tutor_threads(id) ON DELETE CASCADE,
   role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
   content TEXT NOT NULL,
   model TEXT NOT NULL DEFAULT '',
@@ -258,31 +290,34 @@ CREATE TABLE IF NOT EXISTS tutor_messages (
   completion_tokens INTEGER,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_tutor_messages_thread ON tutor_messages(thread_id, id ASC);
 
 CREATE TABLE IF NOT EXISTS study_events (
-  id BIGSERIAL PRIMARY KEY,
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   event_type TEXT NOT NULL,
   duration_seconds INTEGER NOT NULL DEFAULT 0,
   meta_json JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_study_events_user_date ON study_events(user_id, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS user_notes (
-  id BIGSERIAL PRIMARY KEY,
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  exam_id BIGINT REFERENCES exams(id) ON DELETE SET NULL,
-  concept_id BIGINT REFERENCES concepts(id) ON DELETE SET NULL,
-  question_id BIGINT REFERENCES questions(id) ON DELETE SET NULL,
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exam_id INTEGER REFERENCES exams(id) ON DELETE SET NULL,
+  concept_id INTEGER REFERENCES concepts(id) ON DELETE SET NULL,
+  question_id INTEGER REFERENCES questions(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
   content TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_user_notes_user ON user_notes(user_id, updated_at DESC);
 
 CREATE TABLE IF NOT EXISTS notifications (
-  id BIGSERIAL PRIMARY KEY,
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   type TEXT NOT NULL DEFAULT 'info',
   title TEXT NOT NULL,
   body TEXT NOT NULL,
@@ -290,20 +325,23 @@ CREATE TABLE IF NOT EXISTS notifications (
   is_read BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, is_read, id DESC);
 
 CREATE TABLE IF NOT EXISTS study_sessions (
-  id BIGSERIAL PRIMARY KEY,
-  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  exam_id BIGINT REFERENCES exams(id) ON DELETE SET NULL,
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exam_id INTEGER REFERENCES exams(id) ON DELETE SET NULL,
   label TEXT NOT NULL DEFAULT 'Focus Session',
   duration_seconds INTEGER NOT NULL CHECK (duration_seconds > 0),
   mode TEXT NOT NULL DEFAULT 'focus' CHECK (mode IN ('focus', 'break')),
   completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_study_sessions_user ON study_sessions(user_id, completed_at DESC);
 
+-- Optional PDF metadata table (binaries stay optional on disk/object storage — NOT stored as BYTEA)
 CREATE TABLE IF NOT EXISTS exam_papers (
-  id BIGSERIAL PRIMARY KEY,
-  exam_id BIGINT NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+  id SERIAL PRIMARY KEY,
+  exam_id INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
   year INTEGER,
   shift TEXT NOT NULL DEFAULT '',
@@ -311,10 +349,11 @@ CREATE TABLE IF NOT EXISTS exam_papers (
   file_name TEXT NOT NULL,
   file_path TEXT NOT NULL,
   mime_type TEXT NOT NULL DEFAULT 'application/pdf',
-  size_bytes BIGINT NOT NULL DEFAULT 0,
-  uploaded_by BIGINT REFERENCES users(id) ON DELETE SET NULL,
+  size_bytes INTEGER NOT NULL DEFAULT 0,
+  uploaded_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE INDEX IF NOT EXISTS idx_exam_papers_exam ON exam_papers(exam_id, year DESC);
 
-INSERT INTO schema_meta (key, value) VALUES ('version', '1.1.0')
+INSERT INTO schema_meta (key, value) VALUES ('version', '2.0.0-pg')
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW();

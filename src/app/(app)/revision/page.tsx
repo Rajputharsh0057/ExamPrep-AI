@@ -172,7 +172,7 @@ export default function RevisionPage() {
                     </div>
 
                     <div>
-                      <p className="mb-2 text-xs font-semibold text-slate-600">Rate your recall (updates SM-2 schedule in SQLite):</p>
+                      <p className="mb-2 text-xs font-semibold text-slate-600">Rate your recall (updates your SM-2 schedule in the database):</p>
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                         <Button variant="danger" size="sm" disabled={saving} onClick={() => rateCard(activeCard.id, 1)}>Again (1d)</Button>
                         <Button variant="secondary" size="sm" disabled={saving} onClick={() => rateCard(activeCard.id, 3)}>Hard</Button>

@@ -10,6 +10,9 @@ export async function DELETE(_req: NextRequest, context: { params: Promise<{ id:
 
   const { id } = await context.params;
   const edgeId = Number(id);
+  if (!Number.isInteger(edgeId) || edgeId <= 0) {
+    return NextResponse.json({ error: "Invalid edge id" }, { status: 400 });
+  }
   const db = getDb();
   const res = db.prepare("DELETE FROM concept_edges WHERE id = ?").run(edgeId);
   if (res.changes === 0) return NextResponse.json({ error: "Edge not found" }, { status: 404 });

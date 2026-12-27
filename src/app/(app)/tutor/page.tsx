@@ -148,7 +148,7 @@ function TutorInner() {
     <div>
       <PageHeader
         title="AI Tutor (Live Gemini RAG)"
-        description={`Model: ${status.model} · Pulls your real weak concepts, θ ability, and active question from SQLite into every prompt.`}
+        description={`Model: ${status.model} · Pulls your real weak concepts, θ ability, and active question from the database into every prompt.`}
         actions={
           <Button size="sm" onClick={() => createThread()}>
             <Plus className="h-4 w-4" /> New Chat
@@ -213,7 +213,7 @@ function TutorInner() {
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
             {messages.length === 0 ? (
               <div className="py-12 text-center text-xs text-slate-500">
-                Ask for a step-by-step derivation, common exam traps, or a study plan based on your weakest concepts in SQLite.
+                Ask for a step-by-step derivation, common exam traps, or a study plan based on your weakest concepts in the database.
               </div>
             ) : (
               messages.map((m) => (
