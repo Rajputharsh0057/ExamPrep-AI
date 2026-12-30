@@ -22,6 +22,7 @@ export async function GET(req: NextRequest) {
     verificationStatus: (sp.get("verificationStatus") || "").trim(),
     bookmarkedOnly: sp.get("bookmarked") === "1",
     status: sp.get("status") || "",
+    sort: (sp.get("sort") || "latest").trim(),
     page: Math.max(1, Number(sp.get("page") || "1")),
     pageSize: Math.min(50, Math.max(1, Number(sp.get("pageSize") || "12"))),
     userId: user?.id ?? null,

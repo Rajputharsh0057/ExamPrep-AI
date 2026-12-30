@@ -33,6 +33,9 @@ runNodeScript("scripts/seed-extra-exams.mjs");
 // 3b. Idempotent verified official PYQ batches (only imported:true files, ON CONFLICT DO NOTHING)
 runNodeScript("scripts/seed-pyq-batches.mjs");
 
+// 3c. Idempotent expanded sample practice bank across all 9 exams (strictly sample_unverified)
+runNodeScript("scripts/seed-sample-expansion.mjs");
+
 // 4. Ensure all 56 starter sample questions retain honest Sample Question source_note
 //    and rebuild FTS5 metadata index only if outdated or out of sync.
 const db = new DatabaseSync(dbPath);

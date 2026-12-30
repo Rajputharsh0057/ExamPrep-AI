@@ -38,6 +38,7 @@ interface ExamOpt {
   id: number;
   slug: string;
   short_name: string;
+  question_count?: number;
 }
 
 interface TopicOpt {
@@ -129,20 +130,22 @@ function PyqBankInner() {
   const [officialSources, setOfficialSources] = useState<OfficialSource[]>([]);
   const [breakdown, setBreakdown] = useState<SourceBreakdown[]>([]);
 
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(sp.get("q") || "");
   const [examId, setExamId] = useState(sp.get("examId") || "");
-  const [subjectId, setSubjectId] = useState("");
-  const [topicId, setTopicId] = useState("");
+  const [subjectId, setSubjectId] = useState(sp.get("subjectId") || "");
+  const [topicId, setTopicId] = useState(sp.get("topicId") || "");
   const [conceptId] = useState(sp.get("conceptId") || "");
-  const [year, setYear] = useState("");
-  const [shift, setShift] = useState("");
-  const [questionType, setQuestionType] = useState("");
-  const [difficulty, setDifficulty] = useState("");
-  const [sourceType, setSourceType] = useState("");
-  const [verificationStatus, setVerificationStatus] = useState("");
-  const [status, setStatus] = useState("");
-  const [bookmarked, setBookmarked] = useState(false);
-  const [page, setPage] = useState(1);
+  const [year, setYear] = useState(sp.get("year") || "");
+  const [shift, setShift] = useState(sp.get("shift") || "");
+  const [questionType, setQuestionType] = useState(sp.get("questionType") || "");
+  const [difficulty, setDifficulty] = useState(sp.get("difficulty") || "");
+  const [sourceType, setSourceType] = useState(sp.get("sourceType") || "");
+  const [verificationStatus, setVerificationStatus] = useState(sp.get("verificationStatus") || "");
+  const [status, setStatus] = useState(sp.get("status") || "");
+  const [sort, setSort] = useState(sp.get("sort") || "latest");
+  const [bookmarked, setBookmarked] = useState(sp.get("bookmarked") === "1");
+  const [page, setPage] = useState(Math.max(1, Number(sp.get("page") || "1")));
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const [rows, setRows] = useState<QuestionRow[]>([]);
   const [years, setYears] = useState<number[]>([]);
@@ -222,12 +225,20 @@ function PyqBankInner() {
     if (sourceType) params.set("sourceType", sourceType);
     if (verificationStatus) params.set("verificationStatus", verificationStatus);
     if (status) params.set("status", status);
+    if (sort && sort !== "latest") params.set("sort", sort);
     if (bookmarked) params.set("bookmarked", "1");
-    params.set("page", String(page));
-    params.set("pageSize", "12");
+    if (page > 1) params.set("page", String(page));
+
+    // Keep URL query parameters synchronized without full-page reload
+    const nextUrl = params.toString() ? `/pyq?${params.toString()}` : "/pyq";
+    window.history.replaceState(null, "", nextUrl);
+
+    const apiParams = new URLSearchParams(params);
+    apiParams.set("page", String(page));
+    apiParams.set("pageSize", "12");
 
     try {
-      const res = await fetch(`/api/questions?${params.toString()}`);
+      const res = await fetch(`/api/questions?${apiParams.toString()}`);
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || "Failed to load questions");
       setRows(d.questions ?? []);
@@ -240,7 +251,7 @@ function PyqBankInner() {
     } finally {
       setLoading(false);
     }
-  }, [q, examId, subjectId, topicId, conceptId, year, shift, questionType, difficulty, sourceType, verificationStatus, status, bookmarked, page]);
+  }, [q, examId, subjectId, topicId, conceptId, year, shift, questionType, difficulty, sourceType, verificationStatus, status, sort, bookmarked, page]);
 
   useEffect(() => {
     const t = setTimeout(loadQuestions, 180);
@@ -259,6 +270,7 @@ function PyqBankInner() {
     setSourceType("");
     setVerificationStatus("");
     setStatus("");
+    setSort("latest");
     setBookmarked(false);
     setPage(1);
   }
@@ -344,8 +356,7 @@ function PyqBankInner() {
   const totalVerified = breakdown.reduce((acc, b) => acc + (b.verified_official || 0), 0);
   const totalSample = breakdown.reduce((acc, b) => acc + (b.sample_unverified || 0), 0);
   const totalAiPractice = breakdown.reduce((acc, b) => acc + (b.ai_practice || 0), 0);
-  const gateExam = exams.find((e) => e.slug === "gate-cs");
-  const jeeExam = exams.find((e) => e.slug === "jee-main");
+  const totalAllExams = exams.reduce((acc, ex) => acc + (ex.question_count ?? 0), 0) || totalVerified + totalSample + totalAiPractice;
 
   return (
     <div>
@@ -417,42 +428,34 @@ function PyqBankInner() {
         )}
       </Card>
 
-      {/* Quick Focus Exam Chips */}
+      {/* Quick Focus Exam Chips (Live DB Counts for Every Exam) */}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => { setExamId(""); setSubjectId(""); setTopicId(""); setPage(1); }}
           className={cn(
-            "rounded-full border px-3 py-1 text-xs font-medium transition",
+            "rounded-full border px-3 py-1 text-xs font-medium transition tabular-nums",
             !examId ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
           )}
         >
-          All Exams
+          All Exams ({totalAllExams})
         </button>
-        {gateExam && (
-          <button
-            type="button"
-            onClick={() => { setExamId(String(gateExam.id)); setSubjectId(""); setTopicId(""); setPage(1); }}
-            className={cn(
-              "rounded-full border px-3 py-1 text-xs font-medium transition",
-              examId === String(gateExam.id) ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            )}
-          >
-            GATE CSE
-          </button>
-        )}
-        {jeeExam && (
-          <button
-            type="button"
-            onClick={() => { setExamId(String(jeeExam.id)); setSubjectId(""); setTopicId(""); setPage(1); }}
-            className={cn(
-              "rounded-full border px-3 py-1 text-xs font-medium transition",
-              examId === String(jeeExam.id) ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            )}
-          >
-            JEE Main
-          </button>
-        )}
+        {exams.map((ex) => {
+          const count = ex.question_count ?? breakdown.find((b) => b.exam_id === ex.id)?.total ?? 0;
+          return (
+            <button
+              key={ex.id}
+              type="button"
+              onClick={() => { setExamId(String(ex.id)); setSubjectId(""); setTopicId(""); setPage(1); }}
+              className={cn(
+                "rounded-full border px-3 py-1 text-xs font-medium transition tabular-nums",
+                examId === String(ex.id) ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              )}
+            >
+              {ex.short_name} ({count})
+            </button>
+          );
+        })}
       </div>
 
       {/* Filters */}
@@ -496,16 +499,35 @@ function PyqBankInner() {
               <option key={t.id} value={t.id}>{t.name}</option>
             ))}
           </Select>
-          <Select value={year} onChange={(e) => { setYear(e.target.value); setPage(1); }}>
-            <option value="">All Years</option>
-            {years.map((y) => (
-              <option key={y} value={y}>{y}</option>
-            ))}
+          <Select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} aria-label="Sort questions">
+            <option value="latest">Sort: Latest</option>
+            <option value="oldest">Sort: Oldest</option>
+            <option value="year_desc">Year: Newest</option>
+            <option value="year_asc">Year: Oldest</option>
+            <option value="difficulty_asc">Difficulty: Easy → Hard</option>
+            <option value="difficulty_desc">Difficulty: Hard → Easy</option>
           </Select>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-3 flex items-center justify-between md:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700"
+          >
+            {mobileFiltersOpen ? "Hide extra filters" : "More filters (Year, Type, Difficulty, Status)"}
+          </button>
+          <span className="text-xs font-medium text-slate-500 tabular-nums">{total} match{total === 1 ? "" : "es"}</span>
+        </div>
+
+        <div className={cn("mt-3 flex-wrap items-center justify-between gap-2", mobileFiltersOpen ? "flex" : "hidden md:flex")}>
           <div className="flex flex-wrap items-center gap-2">
+            <Select className="w-32" value={year} onChange={(e) => { setYear(e.target.value); setPage(1); }}>
+              <option value="">All Years</option>
+              {years.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </Select>
             <Select className="w-36" value={shift} onChange={(e) => { setShift(e.target.value); setPage(1); }}>
               <option value="">All Shifts</option>
               {shifts.map((sh) => (
@@ -538,6 +560,7 @@ function PyqBankInner() {
             </Select>
             <Select className="w-36" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
               <option value="">All Status</option>
+              <option value="attempted">Attempted</option>
               <option value="unattempted">Unattempted</option>
               <option value="correct">Solved Correct</option>
               <option value="wrong">Solved Wrong</option>
@@ -662,7 +685,7 @@ function PyqBankInner() {
             <div className="mt-4 space-y-3">
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">Exam</label>
-                <Select value={examId || String(gateExam?.id || exams[0]?.id || "")} onChange={(e) => { setExamId(e.target.value); setSubjectId(""); setTopicId(""); }}>
+                <Select value={examId || String(exams.find((ex) => ex.slug === "gate-cs")?.id || exams[0]?.id || "")} onChange={(e) => { setExamId(e.target.value); setSubjectId(""); setTopicId(""); }}>
                   {exams.map((ex) => (
                     <option key={ex.id} value={ex.id}>{ex.short_name}</option>
                   ))}

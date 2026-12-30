@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Brain, Loader2 } from "lucide-react";
+import { Brain, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button, Card, ErrorBanner, Input, Select } from "./ui";
 
 interface ExamOption {
@@ -17,6 +17,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [targetExamId, setTargetExamId] = useState<string>("");
   const [exams, setExams] = useState<ExamOption[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -39,13 +41,29 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    if (mode === "register") {
+      if (name.trim().length < 2) {
+        setError("Please enter your full name (at least 2 characters).");
+        return;
+      }
+      if (password.length < 8) {
+        setError("Password must be at least 8 characters long.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError("Passwords do not match.");
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
       const payload =
         mode === "login"
-          ? { email, password }
-          : { name, email, password, targetExamId: targetExamId ? Number(targetExamId) : null };
+          ? { email: email.trim(), password }
+          : { name: name.trim(), email: email.trim(), password, targetExamId: targetExamId ? Number(targetExamId) : null };
 
       const res = await fetch(endpoint, {
         method: "POST",
@@ -76,11 +94,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       </Link>
 
       <Card className="w-full max-w-md p-7">
-        <h1 className="text-xl font-bold text-slate-900">{mode === "login" ? "Sign in to your account" : "Create your study account"}</h1>
+        <h1 className="text-xl font-bold text-slate-900">
+          {mode === "login" ? "Login to your account" : "Register your study account"}
+        </h1>
         <p className="mt-1 text-sm text-slate-600">
           {mode === "login"
             ? "Access your saved tests, concept mastery graph, and SM-2 revision queue."
-            : "Backed by real database sessions & scrypt password hashing."}
+            : "Backed by real SQLite sessions & scrypt password hashing."}
         </p>
 
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
@@ -91,7 +111,15 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               <label htmlFor="name" className="mb-1 block text-xs font-medium text-slate-700">
                 Full name
               </label>
-              <Input id="name" required minLength={2} value={name} onChange={(e) => setName(e.target.value)} placeholder="Aarav Sharma" autoComplete="name" />
+              <Input
+                id="name"
+                required
+                minLength={2}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Aarav Sharma"
+                autoComplete="name"
+              />
             </div>
           )}
 
@@ -99,24 +127,62 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             <label htmlFor="email" className="mb-1 block text-xs font-medium text-slate-700">
               Email address
             </label>
-            <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" />
+            <Input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+            />
           </div>
 
           <div>
             <label htmlFor="password" className="mb-1 block text-xs font-medium text-slate-700">
               Password
             </label>
-            <Input
-              id="password"
-              type="password"
-              required
-              minLength={mode === "register" ? 8 : 1}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={mode === "register" ? "At least 8 characters" : "Enter your password"}
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={mode === "register" ? 8 : 1}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={mode === "register" ? "At least 8 characters" : "Enter your password"}
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-800"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                title={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
+
+          {mode === "register" && (
+            <div>
+              <label htmlFor="confirmPassword" className="mb-1 block text-xs font-medium text-slate-700">
+                Confirm password
+              </label>
+              <Input
+                id="confirmPassword"
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={8}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter your password"
+                autoComplete="new-password"
+              />
+            </div>
+          )}
 
           {mode === "register" && exams.length > 0 && (
             <div>
@@ -135,7 +201,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
           <Button type="submit" disabled={loading} className="w-full" size="lg">
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {mode === "login" ? "Sign in" : "Create account"}
+            {mode === "login" ? "Login" : "Create account"}
           </Button>
         </form>
 
@@ -144,19 +210,23 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             <>
               New here?{" "}
               <Link href="/register" className="font-semibold text-indigo-600 hover:text-indigo-700">
-                Create an account
+                Register an account
               </Link>
             </>
           ) : (
             <>
               Already registered?{" "}
               <Link href="/login" className="font-semibold text-indigo-600 hover:text-indigo-700">
-                Sign in
+                Login
               </Link>
             </>
           )}
         </p>
       </Card>
+
+      <Link href="/" className="mt-4 text-xs font-medium text-slate-500 hover:text-slate-800">
+        ← Back to ExamPrep AI home
+      </Link>
     </div>
   );
 }
