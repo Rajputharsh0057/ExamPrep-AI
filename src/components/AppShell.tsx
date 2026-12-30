@@ -263,6 +263,20 @@ export function AppShell({
           </div>
 
           <div className="relative flex items-center gap-2">
+            <Link
+              href="/settings"
+              className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 sm:flex"
+              title="Profile & settings"
+            >
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-[10px] font-bold text-white">
+                {user.name.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="max-w-32 truncate">{user.name}</span>
+              <span className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
+                {user.role}
+              </span>
+            </Link>
+
             <button
               type="button"
               onClick={toggleTheme}

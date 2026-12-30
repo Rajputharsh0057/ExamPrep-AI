@@ -236,7 +236,8 @@ describe("2. Authentic PYQ Sources, Attribution & Multi-Facet Filtering", () => 
       db.prepare("SELECT COUNT(*) AS c FROM questions WHERE verification_status = 'sample_unverified'").get() as { c: number }
     ).c;
     const totalQuestions = (db.prepare("SELECT COUNT(*) AS c FROM questions").get() as { c: number }).c;
-    assert.equal(sampleCount, 56, "All 56 starter sample questions must be preserved");
+    assert.ok(sampleCount >= 56, "All 56 starter sample questions must be preserved alongside expanded sample practice");
+    assert.equal(sampleCount, 189, "Expected 56 starter + 133 expanded v2 sample questions");
     assert.ok(totalQuestions >= sampleCount, "Total questions must include all preserved sample questions");
   });
 

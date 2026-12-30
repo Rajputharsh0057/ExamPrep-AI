@@ -15,6 +15,7 @@ export interface QuestionSearchFilters {
   verificationStatus?: string;
   bookmarkedOnly?: boolean;
   status?: string;
+  sort?: string;
   page?: number;
   pageSize?: number;
   userId?: number | null;
@@ -122,15 +123,49 @@ export function searchQuestions(db: DatabaseSync, filters: QuestionSearchFilters
       conditions.push("1 = 0");
     }
   }
-  if (userId && filters.status === "unattempted") {
+  if (filters.status === "attempted") {
+    if (userId) {
+      conditions.push("EXISTS (SELECT 1 FROM question_attempts qa WHERE qa.question_id = q.id AND qa.user_id = ?)");
+      params.push(userId);
+    } else {
+      conditions.push("1 = 0");
+    }
+  } else if (userId && filters.status === "unattempted") {
     conditions.push("NOT EXISTS (SELECT 1 FROM question_attempts qa WHERE qa.question_id = q.id AND qa.user_id = ?)");
     params.push(userId);
-  } else if (userId && filters.status === "correct") {
-    conditions.push("EXISTS (SELECT 1 FROM question_attempts qa WHERE qa.question_id = q.id AND qa.user_id = ? AND qa.is_correct = 1)");
-    params.push(userId);
-  } else if (userId && filters.status === "wrong") {
-    conditions.push("EXISTS (SELECT 1 FROM question_attempts qa WHERE qa.question_id = q.id AND qa.user_id = ? AND qa.is_correct = 0)");
-    params.push(userId);
+  } else if (filters.status === "correct") {
+    if (userId) {
+      conditions.push("EXISTS (SELECT 1 FROM question_attempts qa WHERE qa.question_id = q.id AND qa.user_id = ? AND qa.is_correct = 1)");
+      params.push(userId);
+    } else {
+      conditions.push("1 = 0");
+    }
+  } else if (filters.status === "wrong") {
+    if (userId) {
+      conditions.push("EXISTS (SELECT 1 FROM question_attempts qa WHERE qa.question_id = q.id AND qa.user_id = ? AND qa.is_correct = 0)");
+      params.push(userId);
+    } else {
+      conditions.push("1 = 0");
+    }
+  }
+
+  // Safe allowlisted sort modes (never interpolates user input directly)
+  const sortMode = (filters.sort || "latest").trim();
+  const sortSqlMap: Record<string, string> = {
+    latest: "q.id DESC",
+    oldest: "q.id ASC",
+    year_desc: "COALESCE(q.year, 0) DESC, q.id DESC",
+    year_asc: "CASE WHEN q.year IS NULL THEN 1 ELSE 0 END ASC, q.year ASC, q.id ASC",
+    difficulty_asc: "CASE q.difficulty WHEN 'easy' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END ASC, q.id DESC",
+    difficulty_desc: "CASE q.difficulty WHEN 'hard' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END ASC, q.id DESC",
+  };
+  const resolvedSort = sortSqlMap[sortMode] ?? "COALESCE(q.year, 0) DESC, q.id DESC";
+  if (ftsQuery && (!filters.sort || filters.sort === "relevance")) {
+    orderBy = `CASE WHEN q.id IN (SELECT rowid FROM questions_fts WHERE questions_fts MATCH ?) THEN 0 ELSE 1 END ASC, ${resolvedSort}`;
+  } else if (ftsQuery) {
+    orderBy = `CASE WHEN q.id IN (SELECT rowid FROM questions_fts WHERE questions_fts MATCH ?) THEN 0 ELSE 1 END ASC, ${resolvedSort}`;
+  } else {
+    orderBy = resolvedSort;
   }
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";

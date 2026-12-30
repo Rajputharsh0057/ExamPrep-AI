@@ -11,7 +11,7 @@ export async function GET() {
   const rows = db
     .prepare(
       `SELECT b.question_id, b.note, b.created_at,
-              q.stem, q.options_json, q.correct_answer_json, q.explanation, q.difficulty, q.year, q.source_type, q.pattern_tag,
+              q.stem, q.options_json, q.correct_answer_json, q.explanation, q.difficulty, q.year, q.source_type, q.verification_status, q.source_url, q.pattern_tag,
               e.short_name AS exam_name, s.name AS subject_name, c.name AS concept_name
        FROM bookmarks b
        JOIN questions q ON q.id = b.question_id

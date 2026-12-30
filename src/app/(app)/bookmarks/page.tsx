@@ -17,6 +17,8 @@ interface BookmarkRow {
   explanation: string;
   difficulty: string;
   source_type: string;
+  verification_status?: string;
+  source_url?: string;
   year: number | null;
   exam_name: string;
   subject_name: string;
@@ -71,7 +73,7 @@ export default function BookmarksPage() {
             <Card key={b.question_id} className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <SourceBadge sourceType={b.source_type} />
+                  <SourceBadge sourceType={b.source_type} verificationStatus={b.verification_status} />
                   <Badge tone="indigo">{b.exam_name}</Badge>
                   <Badge tone="sky">{b.concept_name}</Badge>
                   <DifficultyBadge difficulty={b.difficulty} />

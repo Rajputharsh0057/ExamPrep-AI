@@ -140,6 +140,9 @@ CREATE INDEX IF NOT EXISTS idx_questions_subject ON questions(subject_id);
 CREATE INDEX IF NOT EXISTS idx_questions_topic ON questions(topic_id);
 CREATE INDEX IF NOT EXISTS idx_questions_concept ON questions(concept_id);
 CREATE INDEX IF NOT EXISTS idx_questions_difficulty ON questions(difficulty, difficulty_b);
+CREATE INDEX IF NOT EXISTS idx_questions_filter_combo ON questions(exam_id, subject_id, topic_id, difficulty);
+CREATE INDEX IF NOT EXISTS idx_questions_verification ON questions(verification_status, source_type);
+CREATE INDEX IF NOT EXISTS idx_questions_type ON questions(question_type);
 CREATE INDEX IF NOT EXISTS idx_questions_fts ON questions USING GIN (search_vector);
 
 CREATE TABLE IF NOT EXISTS test_sessions (

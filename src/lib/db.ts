@@ -140,6 +140,9 @@ function ensureSchema(db: DatabaseSync): void {
         CREATE INDEX IF NOT EXISTS idx_questions_topic ON questions(topic_id);
         CREATE INDEX IF NOT EXISTS idx_questions_concept ON questions(concept_id);
         CREATE INDEX IF NOT EXISTS idx_questions_difficulty ON questions(difficulty, difficulty_b);
+        CREATE INDEX IF NOT EXISTS idx_questions_filter_combo ON questions(exam_id, subject_id, topic_id, difficulty);
+        CREATE INDEX IF NOT EXISTS idx_questions_verification ON questions(verification_status, source_type);
+        CREATE INDEX IF NOT EXISTS idx_questions_type ON questions(question_type);
       `);
       db.exec("COMMIT;");
       rebuiltQuestions = true;
@@ -153,6 +156,13 @@ function ensureSchema(db: DatabaseSync): void {
 
   seedOfficialPyqSources(db);
   seedExpandedTaxonomy(db);
+
+  // Safe additive composite indexes for fast multi-facet question bank filtering
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_questions_filter_combo ON questions(exam_id, subject_id, topic_id, difficulty);
+    CREATE INDEX IF NOT EXISTS idx_questions_verification ON questions(verification_status, source_type);
+    CREATE INDEX IF NOT EXISTS idx_questions_type ON questions(question_type);
+  `);
 
   // Non-destructive FTS5 upgrade: ensure metadata columns (concept_name, topic_name, subject_name, exam_name, year_text) are indexed
   const ftsCols = db.prepare("PRAGMA table_info(questions_fts)").all() as Array<{ name: string }>;

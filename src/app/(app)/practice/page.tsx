@@ -18,6 +18,7 @@ interface PracticeQuestion {
   topic_name: string;
   concept_name: string;
   source_type: string;
+  verification_status?: string;
   question_type?: QuestionType;
   difficulty: string;
   year: number | null;
@@ -196,7 +197,7 @@ export default function PracticeZonePage() {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold text-slate-700 tabular-nums">Q{idx + 1} / {queue.length}</span>
-              <SourceBadge sourceType={current.source_type} />
+              <SourceBadge sourceType={current.source_type} verificationStatus={current.verification_status} />
               <Badge tone="indigo">{current.subject_name}</Badge>
               <Badge tone="sky">{current.topic_name}</Badge>
               <DifficultyBadge difficulty={current.difficulty} />
