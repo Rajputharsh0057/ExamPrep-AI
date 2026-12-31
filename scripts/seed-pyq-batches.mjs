@@ -84,7 +84,7 @@ try {
 
   const batchFiles = fs
     .readdirSync(batchesDir)
-    .filter((f) => f.endsWith(".json") && f !== "gate-cs-taxonomy.json" && f.includes("-batch"))
+    .filter((f) => f.endsWith(".json") && f !== "gate-cs-taxonomy.json" && f.includes("-batch") && !f.includes("-batch-ng"))
     .sort();
 
   for (const file of batchFiles) {
