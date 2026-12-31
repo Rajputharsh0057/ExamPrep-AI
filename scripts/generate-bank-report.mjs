@@ -60,7 +60,7 @@ db.close();
 const lines = [
   "# Question Bank Report (Generated From Live SQLite Database)",
   "",
-  "> **Authenticity Guarantee:** Every count below is queried directly from `data/examprep.db`. Starter and expanded practice questions are strictly labeled `sample_unverified` (`Sample Question`). **Only** questions checked line-by-line against official IIT GATE PDFs and official answer keys are marked `verified_official` (`Verified Official PYQ`).",
+  "> **Authenticity Guarantee:** Every count below is queried directly from `data/examprep.db`. Starter and expanded practice questions are strictly labeled `sample_unverified` (`Sample Question`). **Only** questions checked line-by-line against official IIT GATE, UPSC NDA, and NTA JEE Main PDFs and official final answer keys are marked `verified_official` (`Verified Official PYQ`).",
   "",
   "## 1. Overall Summary",
   "",
@@ -93,12 +93,12 @@ const lines = [
     (r) => `| ${r.exam_name} | ${r.subject_name} | ${r.total} | ${r.verified} | ${r.sample} | ${r.mcq} | ${r.msq} | ${r.nat} |`
   ),
   "",
-  "## 4. Known Official PYQ Coverage Gaps",
+  "## 4. Official PYQ Verification Status & Remaining Gaps",
   "",
-  "- **GATE CSE 2021–2025:** `392` verified official PYQs imported; `45` diagram-dependent and `3` alternate/disputed-key questions remain excluded in [PYQ_PENDING_DIAGRAM_REVIEW.md](./PYQ_PENDING_DIAGRAM_REVIEW.md).",
-  "- **GATE CSE 2015–2018:** Official IIT Guwahati archive returns HTTP `404` (`0` imported). `2019–2020` PDFs return `200` (not yet extracted).",
-  "- **JEE Main 2020–2026:** `0` verified official PYQs imported (`46` sample practice questions). Downloaded NTA April 2026 question PDFs lack embedded answer keys, so none are marked verified until paired with official NTA Final Answer Key PDFs ([OFFICIAL_PYQ_SOURCE_INVENTORY.md](./OFFICIAL_PYQ_SOURCE_INVENTORY.md)).",
-  "- **NEET UG, NDA, CDS, UPSC Prelims, SSC CGL, IBPS PO, RRB NTPC:** Original syllabus-aligned **Sample Practice** questions only (`0` verified official PYQs claimed).",
+  "- **GATE CSE 2021–2025 (LOCKED):** `392` verified official PYQs imported; `45` diagram-dependent and `3` alternate/disputed-key questions remain excluded in [PYQ_PENDING_DIAGRAM_REVIEW.md](./PYQ_PENDING_DIAGRAM_REVIEW.md). `2015–2018` official IITG archive returns HTTP `404`; `2019–2020` remain unextracted.",
+  "- **NDA & NA (I) 2026 (NG-1 + NG-2):** `266` verified official PYQs imported (`146` GAT + `120` Mathematics) from official UPSC question papers and final answer keys; `18` legacy NDA sample questions archived (`year=NULL`) outside the Official PYQ Bank.",
+  "- **JEE Main 2026 Session 2 (NG-3 + NG-4):** `256` verified official PYQs imported across **4 shifts** (`2 Apr S1`: `68`, `2 Apr S2`: `64`, `4 Apr S1`: `62`, `4 Apr S2`: `62`) matched against the official NTA Final Answer Key (`20-04-2026`). `43` diagram/structure/graph-dependent items and `1` NTA-dropped item (`QID 695278261`) remain excluded; `46` legacy JEE Main sample questions archived (`year=NULL`).",
+  "- **NEET UG, CDS, UPSC Prelims, SSC CGL, IBPS PO, RRB NTPC:** Original syllabus-aligned **Sample Practice** questions only (`0` verified official PYQs claimed yet).",
   "",
 ];
 

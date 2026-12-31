@@ -1,6 +1,6 @@
 # ExamPrep AI
 
-> A full-stack competitive examination preparation platform built with **Next.js App Router, React, TypeScript, Tailwind CSS, SQLite (`node:sqlite` + FTS5)**, and **Google Gemini API**. Features real session authentication, verified official GATE CSE PYQs, multi-exam practice bank, timed CBT mock tests, IRT adaptive engine, Exam DNA analytics, Concept Dependency DAG, SM-2 spaced repetition, Admin Studio (JSON/CSV import & audit), and a Markdown/KaTeX AI Tutor.
+> A full-stack competitive examination preparation platform built with **Next.js App Router, React, TypeScript, Tailwind CSS, SQLite (`node:sqlite` + FTS5)**, and **Google Gemini API**. Features real session authentication, **914 verified official PYQs** (GATE CSE 2021–2025, NDA & NA (I) 2026, JEE Main 2026 Session 2), multi-exam sample practice bank, timed CBT mock tests, IRT adaptive engine, Exam DNA analytics, Concept Dependency DAG, SM-2 spaced repetition, Admin Studio (JSON/CSV import & audit), and a Markdown/KaTeX AI Tutor.
 
 [![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=000)](https://react.dev/)
@@ -12,7 +12,7 @@
 - **Live Demo:** https://examprep-ai-7pgh.onrender.com
 - **GitHub Repository:** https://github.com/Rajputharsh0057/ExamPrep-AI
 
-> **Transparency Note:** Every question count, feature, and database statement in this README matches the live repository and verified SQLite database. Expanded practice questions are strictly labeled **Sample Practice (`sample_unverified`)** — only questions checked against official IIT GATE PDFs and final answer keys are labeled **Verified Official PYQ (`verified_official`)**.
+> **Transparency Note:** Every question count, feature, and database statement in this README matches the live repository and frozen SQLite database (`1,103` total questions). Expanded practice questions are strictly labeled **Sample Practice (`sample_unverified`)** — only questions checked against official **IIT GATE, UPSC NDA, and NTA JEE Main** PDFs and final answer keys are labeled **Verified Official PYQ (`verified_official`)**.
 
 ---
 
@@ -148,26 +148,29 @@ flowchart LR
 
 Generated directly from the live SQLite database (see [QUESTION_BANK_REPORT.md](./QUESTION_BANK_REPORT.md)):
 
-| Exam | Total | Verified Official PYQ | Sample Practice | AI Practice |
+| Exam | Total | Verified Official PYQ | Sample / Archived | AI Practice |
 |---|---:|---:|---:|---:|
-| **GATE CS** | **411** | 392 | 19 | 0 |
-| **JEE Main** | **46** | 0 | 46 | 0 |
+| **GATE CS** | **411** | **392** | 19 | 0 |
+| **JEE Main** | **302** | **256** | 46 *(archived)* | 0 |
+| **NDA** | **284** | **266** | 18 *(archived)* | 0 |
 | **NEET UG** | **20** | 0 | 20 | 0 |
-| **NDA** | **18** | 0 | 18 | 0 |
 | **CDS** | **18** | 0 | 18 | 0 |
 | **UPSC Prelims** | **18** | 0 | 18 | 0 |
 | **SSC CGL** | **18** | 0 | 18 | 0 |
 | **IBPS PO** | **16** | 0 | 16 | 0 |
 | **RRB NTPC** | **16** | 0 | 16 | 0 |
-| **Total** | **581** | **392** | **189** | **0** |
+| **Total** | **1,103** | **914** | **189** | **0** |
 
-- **Integrity:** `581/581` FTS5 rows synced · `0` duplicate normalized stems · `0` missing explanations · `0` verified PYQs missing `source_url`.
-- **Question Types:** `335` MCQ · `116` MSQ · `130` Numerical.
-- **Difficulty Mix:** `322` Easy · `209` Medium · `50` Hard.
+- **Integrity:** `1,103/1,103` FTS5 rows synced · `0` duplicate `(stem, options)` pairs · `0` missing explanations · `0` verified PYQs missing `source_url` · `0` AI-generated questions.
+- **Question Types:** `801` MCQ · `116` MSQ · `186` Numerical.
+- **Difficulty Mix:** `670` Easy · `372` Medium · `61` Hard.
 - **Verification Standard:**
-  - `verified_official`: **392** GATE CSE 2021–2025 questions checked against official IIT question papers and official final answer keys. (`45` diagram-dependent and `3` alternate/disputed-key questions remain intentionally excluded in [PYQ_PENDING_DIAGRAM_REVIEW.md](./PYQ_PENDING_DIAGRAM_REVIEW.md).)
-  - `sample_unverified`: **189** original syllabus-aligned practice questions explicitly labeled **Sample Question** across all 9 exams.
-  - **Known Gaps:** GATE CSE 2015–2018 official IIT Guwahati archive returns HTTP `404`; JEE Main 2020–2026 official NTA papers are not yet paired with final answer key PDFs (`0` claimed as verified).
+  - `verified_official` (**914**):
+    - **GATE CSE 2021–2025 (`392`):** 7 official IIT Guwahati QP PDFs + matching official answer keys (`45` diagram-dependent and `3` alternate/disputed-key items excluded in [PYQ_PENDING_DIAGRAM_REVIEW.md](./PYQ_PENDING_DIAGRAM_REVIEW.md)).
+    - **NDA & NA (I) 2026 (`266`):** `146` GAT + `120` Mathematics from official UPSC QP PDFs + matching official final answer keys ([NG-1 Report](./NON_GATE_PYQ_BATCH_NG1_VERIFICATION_REPORT.md), [NG-2 Report](./NON_GATE_PYQ_BATCH_NG2_VERIFICATION_REPORT.md)).
+    - **JEE Main 2026 Session 2 (`256`):** 4 official NTA April shifts (`2 Apr S1`: `68`, `2 Apr S2`: `64`, `4 Apr S1`: `62`, `4 Apr S2`: `62`) matched by Question ID against the official NTA Final Answer Key (`43` diagram/graph/structure items and `1` NTA-dropped item `QID 695278261` excluded; [NG-3 Report](./NON_GATE_PYQ_BATCH_NG3_VERIFICATION_REPORT.md), [NG-4 Report](./NON_GATE_PYQ_BATCH_NG4_VERIFICATION_REPORT.md)).
+  - `sample_unverified` (**189**): Original syllabus-aligned practice questions explicitly labeled **Sample Question** (`64` archived with `year=NULL` for NDA & JEE Main so they never appear in the Official PYQ Bank default filter).
+  - **Known Gaps:** GATE CSE 2015–2018 official IIT Guwahati archive returns HTTP `404`; NEET UG, CDS, and UPSC Prelims have not yet been extracted; SSC CGL, IBPS PO, and RRB NTPC do not maintain permanent public official PDF archives (candidate login windows only).
 
 ---
 
@@ -193,7 +196,7 @@ examprep-ai/
 ├── db/
 │   ├── schema.sql                  # Active SQLite schema (25 tables + FTS5 + triggers)
 │   ├── schema.postgres.sql         # Optional future PostgreSQL schema
-│   ├── pyq-batches/                # Verified official GATE CSE 2021–2025 JSON batches
+│   ├── pyq-batches/                # Verified official GATE CSE (392), NDA (266) & JEE Main (256) JSON batches
 │   └── sample-banks/               # Expanded sample practice bank JSON (v2)
 ├── prisma/
 │   └── schema.prisma               # Reference relational schema
@@ -203,6 +206,7 @@ examprep-ai/
 │   ├── seed-extra-exams.mjs        # Additional exam tracks & concepts
 │   ├── seed-pyq-batches.mjs        # Idempotent verified GATE PYQ importer
 │   ├── seed-sample-expansion.mjs   # Idempotent +133 sample bank importer
+│   ├── seed-non-gate-batches.mjs   # Idempotent verified NDA & JEE Main PYQ importer (locks GATE CSE)
 │   ├── render-start.mjs            # Production Docker entrypoint (init → seed → server.js)
 │   ├── backup-db.mjs               # Backup + restore integrity verification
 │   ├── db-integrity-check.mjs      # Foreign key, FTS5, and count verifier
@@ -274,6 +278,7 @@ npm run db:seed
 node scripts/seed-extra-exams.mjs
 node scripts/seed-pyq-batches.mjs
 node scripts/seed-sample-expansion.mjs
+node scripts/seed-non-gate-batches.mjs
 npm run db:check
 ```
 
@@ -320,15 +325,15 @@ npm run pg:migrate     # Optional: run SQLite → PostgreSQL migration
 4. Set secret environment variables in the Render Dashboard (never commit them):
    - `GEMINI_API_KEY`
    - `APP_ORIGIN` (e.g., `https://examprep-ai-7pgh.onrender.com`)
-5. On every startup, `scripts/render-start.mjs` safely runs schema init + idempotent seeding (`seed`, `seed-extra-exams`, `seed-pyq-batches`, `seed-sample-expansion`) + FTS5 health check before launching `server.js`.
+5. On every startup, `scripts/render-start.mjs` safely runs schema init + idempotent seeding (`seed`, `seed-extra-exams`, `seed-pyq-batches`, `seed-sample-expansion`, `seed-non-gate-batches`) + FTS5 health check before launching `server.js`.
 
 ---
 
 ## Future Improvements
 
 - Migrate runtime queries from `node:sqlite` to async **PostgreSQL (Neon)** for serverless/multi-instance durability on free-tier hosting.
-- Pair official **NTA JEE Main** question PDFs with official final answer keys to import verified JEE Main PYQs.
-- Extract **GATE CSE 2019–2020** papers and review the **45** excluded diagram-dependent GATE 2021–2025 questions with proper SVG/image rendering.
+- Optionally add verified official PYQs for remaining exams (`UPSC Prelims`, `CDS`, `NEET UG`, and earlier `JEE Main`/`NDA` years) when requested.
+- Extract **GATE CSE 2019–2020** papers and review the **45** excluded diagram-dependent GATE 2021–2025 questions (and `43` JEE Main April 2026 diagram items) with SVG/image rendering.
 - Add automated Playwright visual regression tests and capture real screenshots for `docs/screenshots/`.
 - Add Redis/in-memory rate limiting across auth and AI endpoints.
 
@@ -348,6 +353,7 @@ Building **ExamPrep AI** demonstrates end-to-end engineering skills across:
 
 ## Additional Documentation
 
+- [NON_GATE_PYQ_BATCH_NG1_VERIFICATION_REPORT.md](./NON_GATE_PYQ_BATCH_NG1_VERIFICATION_REPORT.md) · [NG-2](./NON_GATE_PYQ_BATCH_NG2_VERIFICATION_REPORT.md) · [NG-3](./NON_GATE_PYQ_BATCH_NG3_VERIFICATION_REPORT.md) · [NG-4](./NON_GATE_PYQ_BATCH_NG4_VERIFICATION_REPORT.md) — Verified NDA & JEE Main 2026 batch reports
 - [DATABASE_REALITY_REPORT.md](./DATABASE_REALITY_REPORT.md) — Honest SQLite vs PostgreSQL audit
 - [QUESTION_BANK_REPORT.md](./QUESTION_BANK_REPORT.md) — Live per-exam & per-subject counts
 - [PYQ_IMPORT_GUIDE.md](./PYQ_IMPORT_GUIDE.md) — Schema & official PYQ import instructions

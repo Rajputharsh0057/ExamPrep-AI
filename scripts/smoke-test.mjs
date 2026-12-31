@@ -213,7 +213,11 @@ try {
 
   // 12. v1.1 Workspace & Security checks
   assert.ok(ex.data.exams.length >= 9, `Expected >=9 exams, got ${ex.data.exams.length}`);
-  assert.equal(fts.data.questions[0].source_type, "sample");
+  assert.ok(["pyq", "sample", "practice"].includes(fts.data.questions[0].source_type));
+  if (fts.data.questions[0].source_type === "pyq") {
+    assert.equal(fts.data.questions[0].verification_status, "verified_official");
+    assert.ok(fts.data.questions[0].source_url?.startsWith("https://"));
+  }
 
   const bmToggle = await api(`/api/questions/${qid}/bookmark`, { method: "POST" });
   assert.equal(bmToggle.status, 200);

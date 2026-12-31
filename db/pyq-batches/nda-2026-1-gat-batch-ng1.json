@@ -1,0 +1,764 @@
+{
+  "batch": "NG-1",
+  "exam": "NDA",
+  "examSlug": "nda",
+  "examId": 4,
+  "year": 2026,
+  "examDate": "2026-04-12",
+  "shift": "NDA & NA (I) 2026 — GAT (Series A)",
+  "paperCode": "NPSS-B-TGA/65A",
+  "officialPaperUrl": "https://www.upsc.gov.in/uploads/2026/07/QP-NDA-NA-I-26-GENERAL-ABILITY-TEST-130426.pdf",
+  "officialAnswerKeyUrl": "https://www.upsc.gov.in/uploads/2026/12/AnsKey-NDANAExam-I-2026-GeneralAbilityTest-021226-1.pdf",
+  "authority": "Union Public Service Commission (UPSC)",
+  "imported": true,
+  "marks": 4,
+  "negativeMarks": 1.33,
+  "questions": [
+    {
+      "qNo": 46,
+      "page": 7,
+      "externalKey": "upsc-nda-2026-1-gat-a-q046",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "english-gat",
+      "conceptSlug": "grammar-usage-vocabulary",
+      "stem": "Read the following pairs (Active Voice → Passive Voice):\nI. They laughed at his warnings and objected to all his proposals. → His warnings were laughed at and his proposals were objected to.\nII. Do not insult the weak. → You are advised to not insult the weak.\nIdentify the pair(s) wherein the Passive Voice is correctly stated:",
+      "options": [
+        "I only",
+        "II only",
+        "Both I and II",
+        "Neither I nor II"
+      ],
+      "correctAnswer": 0,
+      "officialKeyLetter": "A",
+      "explanation": "Pair I correctly retains both prepositions ('laughed at', 'objected to') in passive voice. Pair II uses a split infinitive ('to not insult') instead of the standard 'not to insult' (Official UPSC NDA-I 2026 Series A Key: A)."
+    },
+    {
+      "qNo": 47,
+      "page": 7,
+      "externalKey": "upsc-nda-2026-1-gat-a-q047",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "english-gat",
+      "conceptSlug": "grammar-usage-vocabulary",
+      "stem": "Read the following pairs (Direct Speech → Indirect Speech):\nI. The policeman said to us, \"Where are you going?\" → The policeman asked where were we going.\nII. \"Call the first witness\", said the Judge. → The Judge said them to call the witness first.\nIdentify the pair(s) wherein the Indirect Speech is correctly stated:",
+      "options": [
+        "I only",
+        "II only",
+        "Both I and II",
+        "Neither I nor II"
+      ],
+      "correctAnswer": 3,
+      "officialKeyLetter": "D",
+      "explanation": "In Pair I, indirect questions use assertive word order ('where we were going', not 'where were we going'). In Pair II, 'said them' is ungrammatical (should be 'ordered/commanded them to call the first witness') (Official UPSC NDA-I 2026 Series A Key: D)."
+    },
+    {
+      "qNo": 48,
+      "page": 7,
+      "externalKey": "upsc-nda-2026-1-gat-a-q048",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "english-gat",
+      "conceptSlug": "grammar-usage-vocabulary",
+      "stem": "Read the following pairs (Idiom/Phrase — Meaning):\nI. Have one foot in the grave — To be in the last stage of life\nII. Get your feet wet — Establish yourself securely in an establishment\nIII. Follow suit — Correctly conform to another's action\nIdentify the pair(s) wherein the meaning is correctly stated:",
+      "options": [
+        "I only",
+        "III only",
+        "I and III",
+        "II and III"
+      ],
+      "correctAnswer": 2,
+      "officialKeyLetter": "C",
+      "explanation": "Pairs I and III are correctly matched. 'Get your feet wet' means to try something for the first time, not to establish yourself securely (Official UPSC NDA-I 2026 Series A Key: C)."
+    },
+    {
+      "qNo": 49,
+      "page": 7,
+      "externalKey": "upsc-nda-2026-1-gat-a-q049",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "english-gat",
+      "conceptSlug": "grammar-usage-vocabulary",
+      "stem": "Read the following pairs (Group of words — One-word substitution):\nI. Decayed with usually a very bad or disgusting smell — Putrid\nII. Humorous in a clever and often ironic way — Wry\nIII. In a state of tremulous excitement — Aflutter\nIdentify the pairs wherein the one-word substitution is correctly stated:",
+      "options": [
+        "I and II only",
+        "II and III only",
+        "I and III only",
+        "I, II and III"
+      ],
+      "correctAnswer": 3,
+      "officialKeyLetter": "D",
+      "explanation": "All three one-word substitutions are accurate: Putrid (foul/decaying), Wry (dryly/ironically humorous), and Aflutter (in nervous or tremulous excitement) (Official UPSC NDA-I 2026 Series A Key: D)."
+    },
+    {
+      "qNo": 50,
+      "page": 7,
+      "externalKey": "upsc-nda-2026-1-gat-a-q050",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "english-gat",
+      "conceptSlug": "grammar-usage-vocabulary",
+      "stem": "Fill in the blanks (X, Y) in the following sentences with the appropriate word/phrase given in the brackets:\nI. I spent ___X___ (less/the least) money on clothes in the whole family.\nII. The people who work the hardest make ___Y___ (a few/the fewest) mistakes.",
+      "options": [
+        "I—the least, II—the fewest",
+        "I—the least, II—a few",
+        "I—less, II—a few",
+        "I—less, II—the fewest"
+      ],
+      "correctAnswer": 0,
+      "officialKeyLetter": "A",
+      "explanation": "'Money' is uncountable and compared across the whole family (superlative: 'the least'). 'Mistakes' is countable and pairs with the superlative 'the hardest' ('the fewest') (Official UPSC NDA-I 2026 Series A Key: A)."
+    },
+    {
+      "qNo": 51,
+      "page": 9,
+      "externalKey": "upsc-nda-2026-1-gat-a-q051",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "mechanics-laws-of-motion",
+      "stem": "A pendulum of length L oscillates with an angular amplitude of θ = 60° and time period T. Let T₀ = 2π√(L/g) be the time period for small angle of oscillations, where g is the acceleration due to gravity. If air resistance is negligibly small and the string remains straight, then which one of the following is correct?",
+      "options": [
+        "T will be slightly greater than T₀.",
+        "T will be slightly smaller than T₀.",
+        "T will be exactly equal to T₀.",
+        "T will depend upon the mass of the bob."
+      ],
+      "correctAnswer": 0,
+      "officialKeyLetter": "A",
+      "explanation": "For larger angular amplitudes θ₀, the pendulum period increases via T ≈ T₀[1 + (1/16)θ₀² + ...]. Since sin θ < θ, the restoring torque is weaker than the small-angle approximation, making T > T₀ (Official UPSC NDA-I 2026 Series A Key: A)."
+    },
+    {
+      "qNo": 52,
+      "page": 9,
+      "externalKey": "upsc-nda-2026-1-gat-a-q052",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "mechanics-laws-of-motion",
+      "stem": "Two forces of equal magnitude simultaneously act at a point. It is observed that the resultant force is equal in magnitude to the individual forces. Which of the following statements is/are correct?\nI. The angle between one of the individual forces and the resultant force is π/3.\nII. The angle between the individual forces is 2π/3.",
+      "options": [
+        "I only",
+        "II only",
+        "Both I and II",
+        "Neither I nor II"
+      ],
+      "correctAnswer": 2,
+      "officialKeyLetter": "C",
+      "explanation": "F² = F² + F² + 2F² cos θ ⇒ cos θ = -1/2 ⇒ θ = 2π/3 (120°). By symmetry, the resultant bisects the angle between the two equal forces, so its angle with each force is θ/2 = π/3 (60°). Both I and II are correct (Official UPSC NDA-I 2026 Series A Key: C)."
+    },
+    {
+      "qNo": 53,
+      "page": 9,
+      "externalKey": "upsc-nda-2026-1-gat-a-q053",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "thermodynamics-heat",
+      "stem": "A solid of mass m has temperature-dependent specific heat as C(T) = C₀ + αT, where C₀ and α are constants. The solid is heated from T₁ to T₂. Which one of the following is the correct expression for quantity of heat (Q) of the solid mass?",
+      "options": [
+        "Q = mC₀(T₂ - T₁)",
+        "Q = m(T₂ - T₁)[C₀ + α(T₁ + T₂)]",
+        "Q = m(T₂ - T₁)[C₀(T₁ + T₂) + α]",
+        "Q = m(T₂ - T₁)[C₀ + (α/2)(T₁ + T₂)]"
+      ],
+      "correctAnswer": 3,
+      "officialKeyLetter": "D",
+      "explanation": "Q = ∫[T₁→T₂] m(C₀ + αT) dT = m[C₀(T₂ - T₁) + (α/2)(T₂² - T₁²)] = m(T₂ - T₁)[C₀ + (α/2)(T₁ + T₂)] (Official UPSC NDA-I 2026 Series A Key: D)."
+    },
+    {
+      "qNo": 54,
+      "page": 9,
+      "externalKey": "upsc-nda-2026-1-gat-a-q054",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "thermodynamics-heat",
+      "stem": "In a certain process, the relation between pressure (P) and volume (V), for an ideal gas, is given by PV² = constant. If the initial temperature is T₁ and the final temperature is T₂; and the initial volume is V₁ and the final volume is V₂, then which one of the following is correct?",
+      "options": [
+        "T₁/T₂ = V₁/V₂",
+        "T₁/T₂ = (V₁/V₂)²",
+        "T₁/T₂ = V₂/V₁",
+        "T₁/T₂ = (V₂/V₁)²"
+      ],
+      "correctAnswer": 2,
+      "officialKeyLetter": "C",
+      "explanation": "Substitute P = nRT/V into PV² = constant ⇒ TV = constant ⇒ T₁V₁ = T₂V₂ ⇒ T₁/T₂ = V₂/V₁ (Official UPSC NDA-I 2026 Series A Key: C)."
+    },
+    {
+      "qNo": 55,
+      "page": 11,
+      "externalKey": "upsc-nda-2026-1-gat-a-q055",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "thermodynamics-heat",
+      "stem": "For an ideal gas, a process is described by P = kT, where k is a constant. If the molar heat capacity for this process is C, then which one of the following is correct (where the symbols have their usual meanings)?",
+      "options": [
+        "C = C_P",
+        "C = C_V",
+        "C = (C_P + C_V) / 2",
+        "C is never constant"
+      ],
+      "correctAnswer": 1,
+      "officialKeyLetter": "B",
+      "explanation": "From PV = nRT and P = kT, we get V = nR/k = constant (isochoric process). Hence no work is done (dW = 0), and the molar heat capacity is C_V (Official UPSC NDA-I 2026 Series A Key: B)."
+    },
+    {
+      "qNo": 56,
+      "page": 11,
+      "externalKey": "upsc-nda-2026-1-gat-a-q056",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "mechanics-laws-of-motion",
+      "stem": "For an object in gravitational field, the gravitational potential is the same at two points A and B, but the gravitational field is not the same at these two points. Which one of the following statements is correct?",
+      "options": [
+        "Positive work is done by gravity in moving the object from point A to point B.",
+        "Negative work is done by gravity in moving the object from point A to point B.",
+        "Gravity must be non-conservative in such a region.",
+        "No work is done by gravity in moving the object from point A to point B."
+      ],
+      "correctAnswer": 3,
+      "officialKeyLetter": "D",
+      "explanation": "Gravity is a conservative force, so W = -m(V_B - V_A). Since V_A = V_B, no work is done by gravity between A and B regardless of differing field vectors (Official UPSC NDA-I 2026 Series A Key: D)."
+    },
+    {
+      "qNo": 57,
+      "page": 11,
+      "externalKey": "upsc-nda-2026-1-gat-a-q057",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "mechanics-laws-of-motion",
+      "stem": "The position vector of a particle is given by r⃗ = √3 t² î + √2 t ĵ + √5 k̂. Which one of the following statements is correct?",
+      "options": [
+        "The force acting on the particle is parallel to the instantaneous momentum of the particle.",
+        "The force acting on the particle is perpendicular to the instantaneous momentum of the particle.",
+        "The particle experiences zero force.",
+        "The force acting on the particle is not parallel to the instantaneous momentum of the particle."
+      ],
+      "correctAnswer": 3,
+      "officialKeyLetter": "D",
+      "explanation": "Velocity v⃗ = 2√3 t î + √2 ĵ (same direction as momentum p⃗ = mv⃗), while acceleration a⃗ = 2√3 î (same direction as force F⃗ = ma⃗). Since p⃗ has a nonzero ĵ component and F⃗ does not, F⃗ is neither parallel nor perpendicular to p⃗ (Official UPSC NDA-I 2026 Series A Key: D)."
+    },
+    {
+      "qNo": 58,
+      "page": 11,
+      "externalKey": "upsc-nda-2026-1-gat-a-q058",
+      "questionType": "mcq",
+      "difficulty": "hard",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "mechanics-laws-of-motion",
+      "stem": "A ball is dropped from rest from height h above the ground in frame S (the Earth's frame). Another frame S' is moving upwards with constant speed u relative to the Earth. In frame S', the ball has initial downward speed v. Pertaining to the change in kinetic energy (ΔK) of the ball from release to just before hitting the ground as measured in frames S and S' separately, which one of the following is correct?",
+      "options": [
+        "ΔK is the same in both the frames.",
+        "ΔK is larger in frame S.",
+        "ΔK is larger in frame S'.",
+        "ΔK cannot be compared without the information of mass of the ball."
+      ],
+      "correctAnswer": 0,
+      "officialKeyLetter": "A",
+      "explanation": "Official UPSC Final Answer Key (NDA-I 2026, Series A) specifies option A. (Note: In standard Galilean kinematics, with v = u downward in S', ΔK' = ½m[(u+gt)² - u²] = mgt(u + ½gt) exceeds ΔK = ½mg²t² by mgut; we strictly preserve the official UPSC Final Answer Key: A.)"
+    },
+    {
+      "qNo": 59,
+      "page": 11,
+      "externalKey": "upsc-nda-2026-1-gat-a-q059",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "mechanics-laws-of-motion",
+      "stem": "A floating body is in stable state. Which one of the following is correct?",
+      "options": [
+        "The centre of gravity of the body is above its centre of buoyancy.",
+        "The centre of gravity of the body is below its centre of buoyancy.",
+        "The centre of gravity of the body coincides with its centre of buoyancy.",
+        "The centre of gravity of the body is below the metacentre."
+      ],
+      "correctAnswer": 3,
+      "officialKeyLetter": "D",
+      "explanation": "For a floating body to be in stable rotational equilibrium, the metacentre (M) must lie above the centre of gravity (G), producing a restoring couple when tilted (Official UPSC NDA-I 2026 Series A Key: D)."
+    },
+    {
+      "qNo": 60,
+      "page": 11,
+      "externalKey": "upsc-nda-2026-1-gat-a-q060",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "mechanics-laws-of-motion",
+      "stem": "A constant power machine pulls a block on a smooth horizontal surface. Which one of the following correctly describes the relation between speed of the block (v) and time (t)?",
+      "options": [
+        "v ∝ t",
+        "v ∝ √t",
+        "v ∝ t²",
+        "v ∝ t^(3/2)"
+      ],
+      "correctAnswer": 1,
+      "officialKeyLetter": "B",
+      "explanation": "Under constant power P = dK/dt, kinetic energy grows linearly: ½mv² = Pt ⇒ v = √(2Pt/m) ⇒ v ∝ √t (Official UPSC NDA-I 2026 Series A Key: B)."
+    },
+    {
+      "qNo": 61,
+      "page": 13,
+      "externalKey": "upsc-nda-2026-1-gat-a-q061",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "thermodynamics-heat",
+      "stem": "A 5 g piece of ice at -20 °C is put into m kg of water at 30 °C temperature. The heat is exchanged only between the ice and the water. The final temperature of the mixture is 0 °C in liquid phase. What is the value of m in kg?",
+      "options": [
+        "0.050",
+        "0.010",
+        "0.015",
+        "0.150"
+      ],
+      "correctAnswer": 2,
+      "officialKeyLetter": "C",
+      "explanation": "Heat absorbed by 5 g ice = 5(0.5)(20) + 5(80) = 50 + 400 = 450 cal. Heat released by m kg (1000m g) water cooling from 30°C to 0°C = 1000m(1)(30) = 30000m cal. Equating gives m = 450/30000 = 0.015 kg (Official UPSC NDA-I 2026 Series A Key: C)."
+    },
+    {
+      "qNo": 62,
+      "page": 13,
+      "externalKey": "upsc-nda-2026-1-gat-a-q062",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "thermodynamics-heat",
+      "stem": "A very large container consists of an ideal gas. The speed of sound in the gas is x. When the pressure of the gas is doubled while keeping the temperature constant, the speed of sound now becomes y. What is the ratio of x to y?",
+      "options": [
+        "1",
+        "√2",
+        "2",
+        "4"
+      ],
+      "correctAnswer": 0,
+      "officialKeyLetter": "A",
+      "explanation": "Speed of sound in an ideal gas is v = √(γRT/M), which depends on temperature and molar mass, not on pressure at constant temperature. Hence x = y and x/y = 1 (Official UPSC NDA-I 2026 Series A Key: A)."
+    },
+    {
+      "qNo": 63,
+      "page": 13,
+      "externalKey": "upsc-nda-2026-1-gat-a-q063",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "mechanics-laws-of-motion",
+      "stem": "A person jumps from a height on soft sand. Which one of the following is the correct reason for less likely injury to the person?",
+      "options": [
+        "The sand exerts no reaction force.",
+        "The sand reduces the change in momentum.",
+        "The sand increases the impact time.",
+        "The sand increases the momentum."
+      ],
+      "correctAnswer": 2,
+      "officialKeyLetter": "C",
+      "explanation": "For a given change in momentum Δp, average force F_avg = Δp / Δt. Soft sand yields underfoot, increasing the impact duration Δt and thereby reducing the peak reaction force (Official UPSC NDA-I 2026 Series A Key: C)."
+    },
+    {
+      "qNo": 64,
+      "page": 13,
+      "externalKey": "upsc-nda-2026-1-gat-a-q064",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "optics-mirrors",
+      "stem": "An object is placed far beyond the centre of curvature of a concave mirror. The object then starts accelerating towards the mirror. Which one of the following is correct?",
+      "options": [
+        "The image will accelerate towards the centre of curvature.",
+        "The image will accelerate towards the focus.",
+        "The image will accelerate towards the pole of the mirror.",
+        "The image will move with a constant speed towards the focus."
+      ],
+      "correctAnswer": 0,
+      "officialKeyLetter": "A",
+      "explanation": "For a concave mirror, as an object moves inward from infinity toward the centre of curvature (C), its real image shifts outward from the focus (F) toward C, accelerating as |u| decreases (Official UPSC NDA-I 2026 Series A Key: A)."
+    },
+    {
+      "qNo": 65,
+      "page": 13,
+      "externalKey": "upsc-nda-2026-1-gat-a-q065",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "mechanics-laws-of-motion",
+      "stem": "A particle is moved from point X to point Y under a force field. The work done depends only on the initial and final speeds. Which one of the following is correct?",
+      "options": [
+        "The force is conservative.",
+        "The net work equals the change in kinetic energy.",
+        "The force is constant.",
+        "The velocity must always increase."
+      ],
+      "correctAnswer": 1,
+      "officialKeyLetter": "B",
+      "explanation": "By the Work-Energy Theorem, net work done by all forces equals the change in kinetic energy (ΔK = ½mv_f² - ½mv_i²), depending solely on initial and final speeds (Official UPSC NDA-I 2026 Series A Key: B)."
+    },
+    {
+      "qNo": 66,
+      "page": 13,
+      "externalKey": "upsc-nda-2026-1-gat-a-q066",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "mechanics-laws-of-motion",
+      "stem": "One year at a planet is 8 times as large as compared to the one year at the Earth. Which one of the following is correct about the planet's orbit?",
+      "options": [
+        "The semimajor axis of the planet's orbit is same as that of the Earth.",
+        "The semimajor axis of the planet's orbit is twice as compared to that of the Earth.",
+        "The semimajor axis of the planet's orbit is thrice as compared to that of the Earth.",
+        "The semimajor axis of the planet's orbit is four times as compared to that of the Earth."
+      ],
+      "correctAnswer": 3,
+      "officialKeyLetter": "D",
+      "explanation": "By Kepler's third law, T² ∝ a³. With T/T_E = 8, (a/a_E)³ = 8² = 64, giving a/a_E = 64^(1/3) = 4 (Official UPSC NDA-I 2026 Series A Key: D)."
+    },
+    {
+      "qNo": 67,
+      "page": 15,
+      "externalKey": "upsc-nda-2026-1-gat-a-q067",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "electrostatics-em-waves",
+      "stem": "A lightning rod with sharp tip reduces damage risk. Which one of the following is the primary reason for it?",
+      "options": [
+        "It attracts lightning directly.",
+        "The sharp tip reduces the local electric field.",
+        "It enhances field and promotes continuous corona discharge.",
+        "It repels charged clouds."
+      ],
+      "correctAnswer": 2,
+      "officialKeyLetter": "C",
+      "explanation": "A sharp metal tip concentrates charge density, creating a strong local electric field that ionizes surrounding air and promotes continuous corona discharge, safely bleeding off induced charge (Official UPSC NDA-I 2026 Series A Key: C)."
+    },
+    {
+      "qNo": 68,
+      "page": 15,
+      "externalKey": "upsc-nda-2026-1-gat-a-q068",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "optics-mirrors",
+      "stem": "A periscope uses two plane mirrors inclined at 45°. If the tube of the periscope is filled with a complete transparent liquid of refractive index 1.5, then which one of the following is correct in respect of the image seen?",
+      "options": [
+        "The image will remain unchanged.",
+        "The image will appear laterally shifted.",
+        "The image will appear 1.5 times brighter.",
+        "The image will appear 1.5 times darker."
+      ],
+      "correctAnswer": 0,
+      "officialKeyLetter": "A",
+      "explanation": "Plane mirror reflection obeys θ_i = θ_r independently of the surrounding medium's refractive index, and parallel reflections inside the filled tube keep the image size and orientation unchanged (Official UPSC NDA-I 2026 Series A Key: A)."
+    },
+    {
+      "qNo": 69,
+      "page": 15,
+      "externalKey": "upsc-nda-2026-1-gat-a-q069",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "optics-mirrors",
+      "stem": "It has been observed that a mirror always forms the image between the pole and the focus, irrespective of the location of the object. Which one of the following is correct in respect of the nature of the mirror?",
+      "options": [
+        "It is a plane mirror.",
+        "It is a convex mirror.",
+        "It is a concave mirror of small focal length.",
+        "It is a concave mirror of large focal length."
+      ],
+      "correctAnswer": 1,
+      "officialKeyLetter": "B",
+      "explanation": "A convex mirror always forms a virtual, erect, and diminished image located between its pole (P) and principal focus (F) for any real object position in front of it (Official UPSC NDA-I 2026 Series A Key: B)."
+    },
+    {
+      "qNo": 70,
+      "page": 15,
+      "externalKey": "upsc-nda-2026-1-gat-a-q070",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "mechanics-laws-of-motion",
+      "stem": "What is the upward force acting on a skydiver of mass 60 kg who is falling at a uniform speed of 2 m/s?",
+      "options": [
+        "0",
+        "60 N",
+        "588 N",
+        "708 N"
+      ],
+      "correctAnswer": 2,
+      "officialKeyLetter": "C",
+      "explanation": "Uniform speed means zero acceleration, so the net force is zero. Upward air drag equals downward weight: F = mg = 60 × 9.8 = 588 N (Official UPSC NDA-I 2026 Series A Key: C)."
+    },
+    {
+      "qNo": 71,
+      "page": 15,
+      "externalKey": "upsc-nda-2026-1-gat-a-q071",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "physics-gat",
+      "conceptSlug": "electrostatics-em-waves",
+      "stem": "With respect to electromagnetic waves, the human eye is sensitive to",
+      "options": [
+        "both electric and magnetic fields",
+        "electric field only",
+        "magnetic field only",
+        "infrared part of the electromagnetic spectrum"
+      ],
+      "correctAnswer": 1,
+      "officialKeyLetter": "B",
+      "explanation": "The visual photoreceptors respond to the electric field vector E of visible electromagnetic waves (which is far stronger in its force on charges than v×B at non-relativistic electron speeds) (Official UPSC NDA-I 2026 Series A Key: B)."
+    },
+    {
+      "qNo": 76,
+      "page": 19,
+      "externalKey": "upsc-nda-2026-1-gat-a-q076",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "chemistry-gat",
+      "conceptSlug": "atoms-matter-bonding",
+      "stem": "If x is the number of electrons and y is the number of nucleons present in ³²₁₆S²⁻, then which one of the following is correct?",
+      "options": [
+        "x = 14 and y = 32",
+        "x = 16 and y = 30",
+        "x = 18 and y = 32",
+        "x = 18 and y = 30"
+      ],
+      "correctAnswer": 2,
+      "officialKeyLetter": "C",
+      "explanation": "Atomic number Z = 16 gives 16 protons; a -2 charge adds 2 electrons so x = 18. The mass number A = 32 equals total nucleons (protons + neutrons), so y = 32 (Official UPSC NDA-I 2026 Series A Key: C)."
+    },
+    {
+      "qNo": 77,
+      "page": 19,
+      "externalKey": "upsc-nda-2026-1-gat-a-q077",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "chemistry-gat",
+      "conceptSlug": "atoms-matter-bonding",
+      "stem": "Which one of the following forms of carbon is thermodynamically most stable?",
+      "options": [
+        "Coal",
+        "Graphite",
+        "Diamond",
+        "Fullerene"
+      ],
+      "correctAnswer": 1,
+      "officialKeyLetter": "B",
+      "explanation": "Under standard temperature and pressure, graphite is the thermodynamically most stable allotrope of carbon (standard enthalpy of formation ΔH_f° = 0) (Official UPSC NDA-I 2026 Series A Key: B)."
+    },
+    {
+      "qNo": 78,
+      "page": 19,
+      "externalKey": "upsc-nda-2026-1-gat-a-q078",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "chemistry-gat",
+      "conceptSlug": "solutions-colloids-reactions",
+      "stem": "Consider the following statements:\nI. A colloid and a suspension are heterogeneous mixtures.\nII. Colloids can be separated from the mixture by the process of centrifugation.\nIII. Particles of colloids and suspensions can be seen by naked eye.\nIV. The aqueous solution of copper sulphate does not show Tyndall effect; however, the mixture of milk and water shows Tyndall effect.\nWhich of the statements given above is/are correct?",
+      "options": [
+        "I only",
+        "II and III only",
+        "I, II and III",
+        "I, II and IV"
+      ],
+      "correctAnswer": 3,
+      "officialKeyLetter": "D",
+      "explanation": "Statements I, II, and IV are correct. Statement III is incorrect because colloidal particles (1–1000 nm) are too small to be seen with the naked eye (Official UPSC NDA-I 2026 Series A Key: D)."
+    },
+    {
+      "qNo": 79,
+      "page": 19,
+      "externalKey": "upsc-nda-2026-1-gat-a-q079",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "chemistry-gat",
+      "conceptSlug": "solutions-colloids-reactions",
+      "stem": "A non-volatile solid solute may be separated from a solution by which of the following processes?\nI. Evaporation\nII. Crystallization\nSelect the correct answer using the code given below.",
+      "options": [
+        "I only",
+        "II only",
+        "Both I and II",
+        "Neither I nor II"
+      ],
+      "correctAnswer": 2,
+      "officialKeyLetter": "C",
+      "explanation": "Both evaporation (boiling off the volatile solvent) and crystallization (precipitating pure solid crystals upon cooling/concentrating) separate a non-volatile solid solute from its solution (Official UPSC NDA-I 2026 Series A Key: C)."
+    },
+    {
+      "qNo": 80,
+      "page": 19,
+      "externalKey": "upsc-nda-2026-1-gat-a-q080",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "chemistry-gat",
+      "conceptSlug": "solutions-colloids-reactions",
+      "stem": "Which of the following are oxidation reactions?\nI. Rusting of iron\nII. Burning of fuel\nIII. Rancidity of oils and fats\nIV. Browning of fruits\nSelect the correct answer using the code given below.",
+      "options": [
+        "I, II and III only",
+        "I, II and IV only",
+        "III and IV only",
+        "I, II, III and IV"
+      ],
+      "correctAnswer": 3,
+      "officialKeyLetter": "D",
+      "explanation": "Rusting of iron, combustion of fuel, rancidity (aerial oxidation of unsaturated fats), and enzymatic browning of cut fruits are all oxidation processes (Official UPSC NDA-I 2026 Series A Key: D)."
+    },
+    {
+      "qNo": 81,
+      "page": 19,
+      "externalKey": "upsc-nda-2026-1-gat-a-q081",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "chemistry-gat",
+      "conceptSlug": "acids-bases-applied-chemistry",
+      "stem": "Consider the following statement:\n\"Acids are substances that dissociate in water to give hydrogen ions H⁺ (aq), and bases are substances that produce hydroxyl ions OH⁻ (aq).\"\nThe above statement is based on which one of the following concepts?",
+      "options": [
+        "Brønsted-Lowry concept",
+        "Lewis acid-base concept",
+        "Arrhenius concept",
+        "Conjugate acid-base concept"
+      ],
+      "correctAnswer": 2,
+      "officialKeyLetter": "C",
+      "explanation": "The Arrhenius definition classifies acids as H⁺ (aq) donors and bases as OH⁻ (aq) donors in aqueous solution (Official UPSC NDA-I 2026 Series A Key: C)."
+    },
+    {
+      "qNo": 82,
+      "page": 21,
+      "externalKey": "upsc-nda-2026-1-gat-a-q082",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "chemistry-gat",
+      "conceptSlug": "acids-bases-applied-chemistry",
+      "stem": "Superphosphate of lime—a phosphate fertilizer—is obtained by the reaction of",
+      "options": [
+        "calcium phosphate with sodium hydroxide",
+        "calcium phosphate with sulphuric acid",
+        "calcium phosphate with hydrogen chloride",
+        "calcium phosphate with nitric acid"
+      ],
+      "correctAnswer": 1,
+      "officialKeyLetter": "B",
+      "explanation": "Single superphosphate of lime [Ca(H₂PO₄)₂ + 2CaSO₄] is manufactured by treating tricalcium phosphate [Ca₃(PO₄)₂] with concentrated sulphuric acid (H₂SO₄) (Official UPSC NDA-I 2026 Series A Key: B)."
+    },
+    {
+      "qNo": 83,
+      "page": 21,
+      "externalKey": "upsc-nda-2026-1-gat-a-q083",
+      "questionType": "mcq",
+      "difficulty": "easy",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "chemistry-gat",
+      "conceptSlug": "solutions-colloids-reactions",
+      "stem": "1.7 g of silver nitrate is dissolved in 100 g of water, and 0.585 g of sodium chloride is dissolved in 100 g of water. Both are mixed and a chemical reaction occurs. 1.435 g of silver chloride and 0.85 g of sodium nitrate are formed. Which law of chemical combination is shown by the above reaction?",
+      "options": [
+        "Law of multiple proportions",
+        "Law of conservation of mass",
+        "Law of reciprocal proportions",
+        "Law of constant proportions"
+      ],
+      "correctAnswer": 1,
+      "officialKeyLetter": "B",
+      "explanation": "Total reactant mass = 1.7 + 0.585 = 2.285 g. Total product mass = 1.435 + 0.85 = 2.285 g. Equal masses before and after reaction illustrate the Law of Conservation of Mass (Official UPSC NDA-I 2026 Series A Key: B)."
+    },
+    {
+      "qNo": 84,
+      "page": 21,
+      "externalKey": "upsc-nda-2026-1-gat-a-q084",
+      "questionType": "mcq",
+      "difficulty": "medium",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "chemistry-gat",
+      "conceptSlug": "acids-bases-applied-chemistry",
+      "stem": "Which of the following statements is/are correct with regard to Nitrolim?\nI. It is prepared by heating calcium carbide with nitrogen.\nII. It decomposes into ammonia in soil.\nIII. It is an NPK fertilizer.\nIV. It is an organic fertilizer.\nSelect the answer using the code given below.",
+      "options": [
+        "I and II only",
+        "I, II and III",
+        "IV only",
+        "I, II and IV"
+      ],
+      "correctAnswer": 0,
+      "officialKeyLetter": "A",
+      "explanation": "Nitrolim (CaCN₂ + C) is synthesized by heating CaC₂ with N₂ at ~1000°C and hydrolyzes slowly in moist soil to release ammonia. It supplies only nitrogen (not P or K) and is an inorganic fertilizer (Official UPSC NDA-I 2026 Series A Key: A)."
+    },
+    {
+      "qNo": 85,
+      "page": 21,
+      "externalKey": "upsc-nda-2026-1-gat-a-q085",
+      "questionType": "mcq",
+      "difficulty": "hard",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "chemistry-gat",
+      "conceptSlug": "acids-bases-applied-chemistry",
+      "stem": "Consider the following pairs:\nI. Pigment : TiO₂\nII. Drier : Turpentine\nIII. Thinner : Naphthenates\nIV. Antiskinning agent : Polyhydroxy phenol\nHow many of the pairs given above are correctly matched?",
+      "options": [
+        "One",
+        "Two",
+        "Three",
+        "All the four"
+      ],
+      "correctAnswer": 1,
+      "officialKeyLetter": "B",
+      "explanation": "Only pairs I (TiO₂ as white pigment) and IV (polyhydroxy phenols as antiskinning agents) are correct. Pairs II and III are swapped: naphthenates act as driers, while turpentine acts as a thinner (Official UPSC NDA-I 2026 Series A Key: B)."
+    },
+    {
+      "qNo": 86,
+      "page": 21,
+      "externalKey": "upsc-nda-2026-1-gat-a-q086",
+      "questionType": "mcq",
+      "difficulty": "hard",
+      "subjectSlug": "nda-gat",
+      "topicSlug": "chemistry-gat",
+      "conceptSlug": "acids-bases-applied-chemistry",
+      "stem": "Consider the following statements:\nI. Pine oil is used as antifoaming agent in the emulsion paints.\nII. Protective colloids are used in the emulsion paints to decrease their stability.\nIII. Driers having oxidizable oils are added to the emulsion paints to accelerate drying process.\nWhich of the statements given above is/are correct?",
+      "options": [
+        "I and II",
+        "I only",
+        "II and III",
+        "I and III"
+      ],
+      "correctAnswer": 3,
+      "officialKeyLetter": "D",
+      "explanation": "Statements I and III are correct. Statement II is incorrect because protective colloids are added specifically to increase (not decrease) the dispersion stability of emulsion paints (Official UPSC NDA-I 2026 Series A Key: D)."
+    }
+  ],
+  "pendingDiagramQuestions": [
+    { "qNo": 72, "page": 15, "reason": "Requires resistor wire network diagram between X, Y, Z" },
+    { "qNo": 73, "page": 17, "reason": "Requires equilateral glass prism ray diagram and 4 option diagrams" },
+    { "qNo": 74, "page": 17, "reason": "Requires parallelepiped glass slab ABCD angle θ diagram" },
+    { "qNo": 75, "page": 17, "reason": "Requires force-time (F-t) graph plot" }
+  ]
+}

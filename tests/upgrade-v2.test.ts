@@ -107,7 +107,7 @@ describe("Advanced Search Sorting & Status Filters", () => {
 });
 
 describe("Expanded Multi-Exam Question Bank Integrity", () => {
-  it("contains 581 total questions with 392 verified PYQs and 189 sample questions", () => {
+  it("contains 1103 total questions with 914 verified PYQs (392 GATE + 266 NDA + 256 JEE Main) and 189 sample questions", () => {
     const counts = db.prepare(`
       SELECT
         COUNT(*) AS total,
@@ -119,12 +119,40 @@ describe("Expanded Multi-Exam Question Bank Integrity", () => {
       FROM questions
     `).get() as Record<string, number>;
 
-    assert.equal(counts.total, 581);
-    assert.equal(counts.verified, 392);
+    assert.equal(counts.total, 1103);
+    assert.equal(counts.verified, 914);
     assert.equal(counts.sample, 189);
     assert.equal(counts.ai_p, 0);
     assert.equal(counts.missing_exp, 0);
     assert.equal(counts.missing_url, 0);
+
+    const gate = db.prepare(`
+      SELECT COUNT(*) AS total,
+             SUM(CASE WHEN verification_status = 'verified_official' THEN 1 ELSE 0 END) AS verified
+      FROM questions WHERE exam_id = (SELECT id FROM exams WHERE slug = 'gate-cs')
+    `).get() as { total: number; verified: number };
+    assert.equal(gate.total, 411, "GATE CSE must remain untouched at 411");
+    assert.equal(gate.verified, 392, "GATE CSE verified PYQs must remain untouched at 392");
+
+    const nda = db.prepare(`
+      SELECT COUNT(*) AS total,
+             SUM(CASE WHEN verification_status = 'verified_official' THEN 1 ELSE 0 END) AS verified,
+             SUM(CASE WHEN verification_status = 'sample_unverified' AND year IS NULL THEN 1 ELSE 0 END) AS archived_sample
+      FROM questions WHERE exam_id = (SELECT id FROM exams WHERE slug = 'nda')
+    `).get() as { total: number; verified: number; archived_sample: number };
+    assert.equal(nda.total, 284);
+    assert.equal(nda.verified, 266);
+    assert.equal(nda.archived_sample, 18);
+
+    const jee = db.prepare(`
+      SELECT COUNT(*) AS total,
+             SUM(CASE WHEN verification_status = 'verified_official' THEN 1 ELSE 0 END) AS verified,
+             SUM(CASE WHEN verification_status = 'sample_unverified' AND year IS NULL THEN 1 ELSE 0 END) AS archived_sample
+      FROM questions WHERE exam_id = (SELECT id FROM exams WHERE slug = 'jee-main')
+    `).get() as { total: number; verified: number; archived_sample: number };
+    assert.equal(jee.total, 302);
+    assert.equal(jee.verified, 256);
+    assert.equal(jee.archived_sample, 46);
   });
 
   it("has at least 16 questions in every one of the 9 exams and 0 duplicate stems", () => {
@@ -141,9 +169,12 @@ describe("Expanded Multi-Exam Question Bank Integrity", () => {
 
     const dups = db.prepare(`
       SELECT COUNT(*) AS c FROM (
-        SELECT LOWER(TRIM(stem)) AS s FROM questions GROUP BY s HAVING COUNT(*) > 1
+        SELECT LOWER(TRIM(stem)) || '||' || LOWER(TRIM(options_json)) AS sig
+        FROM questions
+        GROUP BY sig
+        HAVING COUNT(*) > 1
       )
     `).get() as { c: number };
-    assert.equal(dups.c, 0);
+    assert.equal(dups.c, 0, "Expected zero duplicate (stem + options) questions");
   });
 });

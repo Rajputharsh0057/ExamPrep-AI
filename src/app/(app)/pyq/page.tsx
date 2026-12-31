@@ -140,7 +140,7 @@ function PyqBankInner() {
   const [questionType, setQuestionType] = useState(sp.get("questionType") || "");
   const [difficulty, setDifficulty] = useState(sp.get("difficulty") || "");
   const [sourceType, setSourceType] = useState(sp.get("sourceType") || "");
-  const [verificationStatus, setVerificationStatus] = useState(sp.get("verificationStatus") || "");
+  const [verificationStatus, setVerificationStatus] = useState(sp.get("verificationStatus") || "verified_official");
   const [status, setStatus] = useState(sp.get("status") || "");
   const [sort, setSort] = useState(sp.get("sort") || "latest");
   const [bookmarked, setBookmarked] = useState(sp.get("bookmarked") === "1");
@@ -268,7 +268,7 @@ function PyqBankInner() {
     setQuestionType("");
     setDifficulty("");
     setSourceType("");
-    setVerificationStatus("");
+    setVerificationStatus("verified_official");
     setStatus("");
     setSort("latest");
     setBookmarked(false);

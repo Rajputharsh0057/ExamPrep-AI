@@ -36,6 +36,9 @@ runNodeScript("scripts/seed-pyq-batches.mjs");
 // 3c. Idempotent expanded sample practice bank across all 9 exams (strictly sample_unverified)
 runNodeScript("scripts/seed-sample-expansion.mjs");
 
+// 3d. Idempotent verified official non-GATE PYQ batches (never touches GATE CSE)
+runNodeScript("scripts/seed-non-gate-batches.mjs");
+
 // 4. Ensure all 56 starter sample questions retain honest Sample Question source_note
 //    and rebuild FTS5 metadata index only if outdated or out of sync.
 const db = new DatabaseSync(dbPath);

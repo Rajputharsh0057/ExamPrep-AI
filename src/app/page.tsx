@@ -114,7 +114,7 @@ export default async function HomePage() {
             Master competitive exams with a real adaptive engineering stack.
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            ExamPrep AI combines a searchable question bank ({stats.verified} verified GATE CSE PYQs + {stats.sample} clearly labeled sample questions), server-authoritative CBT mock tests, Exam DNA heatmaps, a Concept DAG, 1PL Rasch adaptive practice, SM-2 spaced revision, and a live Gemini AI Tutor.
+            ExamPrep AI combines a searchable question bank ({stats.verified} verified official PYQs + {stats.sample} clearly labeled sample questions), server-authoritative CBT mock tests, Exam DNA heatmaps, a Concept DAG, 1PL Rasch adaptive practice, SM-2 spaced revision, and a live Gemini AI Tutor.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -222,8 +222,8 @@ export default async function HomePage() {
               Strict Question Authenticity Policy
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-emerald-800">
-              Only questions verified line-by-line against official IIT GATE question papers and official answer keys are labeled{" "}
-              <strong>Verified Official PYQ</strong> (currently {stats.verified} GATE CSE 2021–2025 questions). All starter and expanded questions ({stats.sample}) are honestly labeled{" "}
+              Only questions verified line-by-line against official IIT GATE, UPSC NDA, and NTA JEE Main question papers and official final answer keys are labeled{" "}
+              <strong>Verified Official PYQ</strong> (currently {stats.verified} verified questions across GATE CSE 2021–2025, NDA &amp; NA (I) 2026, and JEE Main 2026 Session 2). All starter and expanded practice questions ({stats.sample}) are honestly labeled{" "}
               <strong>Sample Question</strong> so students are never misled by fabricated PYQs.
             </p>
           </div>
